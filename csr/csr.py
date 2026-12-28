@@ -74,7 +74,7 @@ BLOCKS = [
   (0x00,"SRC","RW",0,"ROM or SRAM. Bus error while busy",["31:0 SRC RW 0 | word-aligned address"]),
   (0x04,"DST","RW",0,"SRAM only. Bus error while busy",["31:0 DST RW 0 | word-aligned address"]),
   (0x08,"LEN","RW",0,"bus error while busy",["15:0 LEN RW 0 | bytes, multiple of 4, 4 to 32768"]),
-  (0x0C,"CTRL","WO",0,"START while busy is a bus error",["0:0 START WO 0 | begin","1:1 ABORT WO 0 | stop after the current word"]),
+  (0x0C,"CTRL","WO",0,"START while busy, or both bits together, is a bus error and changes nothing",["0:0 START WO 0 | begin","1:1 ABORT WO 0 | stop after the current word"]),
   (0x10,"STATUS","MIX",0,"",["0:0 BUSY RO 0 | running","1:1 DONE W1C 0 | finished without error","2:2 ERR W1C 0 | stopped by an error or abort","6:4 CODE RO 0 | 1 alignment/length, 2 range, 3 overlap, 4 bus read, 5 bus write, 6 abort"]),
   (0x14,"IE","RW",0,"",["0:0 IE RW 0 | IRQ 6 while DONE or ERR"]),
   (0x18,"COUNT","RO",0,"",["15:0 BYTES RO 0 | bytes completed"])]),

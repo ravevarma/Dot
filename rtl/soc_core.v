@@ -6,12 +6,12 @@ module soc_core(input wire clk_ref, input wire clk_alt, input wire clk_aon, inpu
   output wire i2c_scl_oe, output wire i2c_sda_oe, input wire i2c_scl_i, input wire i2c_sda_i, output wire [7:0] gpio_o, output wire [7:0] gpio_oe, input wire [7:0] gpio_i);
   localparam NS = 14;
   wire clk, clkc, rst_n, core_en, aon_rst_unused;           // clk = peripherals, clkc = CPU, fabric, memories, DMA
-  wire [1:0] m_req, m_we, m_ack; wire m_err; wire [31:0] m_rdt; wire c_insn, c_wfi, c_ret;
+  wire [1:0] m_req, m_we, m_ack; wire m_err; wire [31:0] m_rdt; wire c_insn, c_wfi, c_ret, c_irq;
   wire [31:0] c_adr, c_dat, d_adr, d_dat; wire [3:0] c_sel;
   wire [NS-1:0] stb, ack, serr; wire swe; wire [31:0] sadr, sdat; wire [3:0] ssel; wire [NS*32-1:0] srdt; wire bus_busy;
   wire irq_t, irq_e; wire [63:0] now;
   dot180_cpu #(.RESET_PC(32'h0)) u_cpu(.clk(clkc), .rst(~rst_n), .req(m_req[0]), .we(m_we[0]), .addr(c_adr), .wdata(c_dat), .wstrb(c_sel), .ack(m_ack[0]), .err(m_err), .rdata(m_rdt),
-    .irq_soft(1'b0), .irq_timer(irq_t), .irq_ext(irq_e), .mtime(now), .insn(c_insn), .wfi(c_wfi), .retire(c_ret));
+    .irq_soft(1'b0), .irq_timer(irq_t), .irq_ext(irq_e), .mtime(now), .insn(c_insn), .wfi(c_wfi), .irq_wake(c_irq), .retire(c_ret));
   wire [31:0] e_adr; wire e_valid, e_mst, e_we, e_clr; wire [2:0] e_cause; wire [NS-1:0] quar, q_clr;
   bus_interconnect #(.TMO(64), .NS(NS)) u_bus(.clk(clkc), .rst_n(rst_n), .m_req(m_req), .m_we(m_we), .m_insn({1'b0, c_insn}), .m_adr({d_adr, c_adr}), .m_dat({d_dat, c_dat}), .m_sel({4'hf, c_sel}),
     .m_ack(m_ack), .m_err(m_err), .m_rdt(m_rdt), .s_stb(stb), .s_we(swe), .s_adr(sadr), .s_dat(sdat), .s_sel(ssel), .s_ack(ack), .s_err(serr), .s_rdt(srdt), .busy(bus_busy),
@@ -30,7 +30,7 @@ module soc_core(input wire clk_ref, input wire clk_alt, input wire clk_aon, inpu
   dot4_port u_dot(.clk(clk), .rst_n(rst_n), .sel(sel[0]), .we(swe), .a(a), .d(sdat), .q(q[0]), .bad(bad[0]));
   crg_cdc_unit u_crg(.clk_ref(clk_ref), .clk_alt(clk_alt), .clk_aon(clk_aon), .por_n(por_n), .scan_mode(scan_mode), .clk_free(clk), .clk_core(clkc), .rst_n(rst_n), .rst_por_n_aon(aon_rst_unused), .core_en(core_en),
     .crg_sel(sel[1]), .crg_we(swe), .crg_a(a), .wdata(sdat), .crg_q(q[1]), .wdt_sel(sel[9]), .wdt_we(swe), .wdt_a(a), .wdt_q(q[9]), .wdt_err(bad[9]), .wdt_warn(warn));
-  pmu u_pmu(.clk(clk), .rst_n(rst_n), .sel(sel[2]), .we(swe), .a(a), .d(sdat), .q(q[2]), .wfi(c_wfi), .quiet(~(bus_busy | dact | bbusy | bgo_d | bgo_j)), .cpu_irq(irq_t | irq_e), .pend(pend), .core_en(core_en));
+  pmu u_pmu(.clk(clk), .rst_n(rst_n), .sel(sel[2]), .we(swe), .a(a), .d(sdat), .q(q[2]), .wfi(c_wfi), .quiet(~(bus_busy | dact | bbusy | bgo_d | bgo_j)), .cpu_irq(c_irq), .pend(pend), .core_en(core_en));
   intc u_intc(.clk(clk), .rst_n(rst_n), .sel(sel[3]), .we(swe), .a(a), .d(sdat), .q(q[3]), .src({bdone, warn, idma, igp, ii2c, ispi, itx, irx}), .pend(pend), .irq(irq_e));
   uart u_uart(.clk(clk), .rst_n(rst_n), .sel(sel[4]), .we(swe), .a(a), .d(sdat), .q(q[4]), .bad(bad[4]), .irq_rx(irx), .irq_tx(itx), .tx(uart_tx), .rx(uart_rx));
   spi u_spi(.clk(clk), .rst_n(rst_n), .sel(sel[5]), .we(swe), .a(a), .d(sdat), .q(q[5]), .bad(bad[5]), .irq(ispi), .sck(spi_sck), .cs_n(spi_cs_n), .mosi(spi_mosi), .miso(spi_miso));

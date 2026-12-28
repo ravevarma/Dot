@@ -33,6 +33,9 @@ module tb_periph;
     @(negedge clk); src[7] = 1; @(negedge clk); src[7] = 0; chk(pend[7], "edge latched"); @(negedge clk); s[3] = 1; we = 1; a = 0; d = 32'h80; src[7] = 1; @(negedge clk); s = 0; we = 0; src[7] = 0; chk(pend[7], "new edge beats clear"); wr(3, 12'h000, 32'h80); chk(!pend[7], "edge cleared");
     // DMA: the bus refuses transfer number k (even = read, odd = write). Stop at once, right code, right count, no further request.
     for (k = 0; k < 8; k++) begin dfail = k; dn = 0; dwr(0, 32'h10000); dwr(4, 32'h12000); dwr(8, 64); dwr(12'h014, 1); dwr(12'h00C, 1); wait (di); repeat (6) @(negedge clk); a = 12'h010; #1 chk(dq[6:0] == {(k % 2) ? 3'd5 : 3'd4, 1'b0, 3'b100}, "dma error code"); a = 12'h018; #1 chk(dq == 4 * (k / 2), "dma count at error"); chk(dn == k + 1, "dma stops at once"); dwr(12'h010, 6); chk(!di, "dma irq cleared"); end
+    // DMA control word: both bits, or START while busy, is refused as a whole. ABORT alone stops. (R2-02)
+    dfail = -1; dwr(8, 64); a = 0; @(negedge clk); dsel = 1; we = 1; a = 12'h00C; d = 3; #1 chk(db, "idle START+ABORT refused"); @(negedge clk); dsel = 0; we = 0; #1 chk(!da && !di, "idle START+ABORT does nothing");
+    for (k = 1; k <= 3; k++) begin dwr(12'h00C, 1); repeat (9 + k) @(negedge clk); dsel = 1; we = 1; a = 12'h00C; d = k; #1 chk(db == (k != 2), "busy control word refused"); @(negedge clk); dsel = 0; we = 0; wait (!da); repeat (2) @(negedge clk); a = 12'h010; #1 chk(k == 2 ? dq[6:0] == 7'b1100100 : dq[2:0] == 3'b010, "refused word has no effect, abort alone works"); a = 12'h018; #1 chk(k == 2 ? dq < 64 : dq == 64, "bytes copied"); dwr(12'h010, 6); end
     $display("PASS peripherals: %0d checks", tests); $finish; end
   initial begin #100ms; $fatal(1, "CHECKER timeout"); end
 endmodule
