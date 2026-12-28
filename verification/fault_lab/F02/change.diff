@@ -1,0 +1,11 @@
+--- corrected/crg_cdc_unit.v
++++ faulty/crg_cdc_unit.v
+@@ -34,7 +34,7 @@
+   always @(negedge clk_alt or negedge alt_rst_n) if (!alt_rst_n) alt_en <= 1'b0; else alt_en <= alt_go & ~ref_en_c;
+   tech_ckand2 u_gref(.a(clk_ref), .b(ref_en), .z(gref));
+   tech_ckand2 u_galt(.a(clk_alt), .b(alt_en), .z(galt));
+-  tech_ckor2  u_gor (.a(gref), .b(galt), .z(clk_sel));
++  assign clk_sel = sel_alt ? clk_alt : clk_ref;
+   tech_ckmux2 u_scan(.a(clk_sel), .b(clk_ref), .s(scan_mode), .z(clk_mux));
+   // After a reset there is no system clock until one branch opens, so the request flip-flops use the
+   // reference clock and get the software wish through a synchroniser.

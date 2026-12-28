@@ -1,0 +1,3 @@
+FAIL hole answered after 67 clocks
+FATAL: tb/tb_bus.sv:53: CHECKER unmapped_latency
+       Time: 720000  Scope: tb_bus

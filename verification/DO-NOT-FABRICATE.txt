@@ -1,0 +1,1 @@
+This folder contains deliberately broken copies of design files, used to test the checkers. Never use them in a chip.

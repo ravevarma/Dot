@@ -1,0 +1,5 @@
+PASS bus seed 1: 12000 random accesses, 5234 accepted, 6522 refused, 244 timeout or quarantine, longest wait 83 clocks
+PASS bus seed 2: 12000 random accesses, 5139 accepted, 6556 refused, 305 timeout or quarantine, longest wait 83 clocks
+PASS bus seed 3: 12000 random accesses, 5209 accepted, 6501 refused, 290 timeout or quarantine, longest wait 83 clocks
+PASS bus seed 4: 12000 random accesses, 5192 accepted, 6556 refused, 252 timeout or quarantine, longest wait 83 clocks
+PASS bus seed 5: 12000 random accesses, 5249 accepted, 6511 refused, 240 timeout or quarantine, longest wait 83 clocks

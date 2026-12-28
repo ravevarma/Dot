@@ -1,0 +1,41 @@
+mkdir -p build reports; python3 scripts/generate.py
+generated 72 registers in 12 blocks
+riscv64-unknown-elf-gcc -march=rv32im_zicsr_zifencei -mabi=ilp32 -mstrict-align -Os -ffreestanding -fno-builtin -nostdlib -Wall -Wextra -Ifw -T fw/rom.ld -Wl,-Map=build/rom.map -o build/rom.elf fw/rom_start.S fw/rom.c
+riscv64-unknown-elf-objcopy -O binary build/rom.elf build/rom.bin; python3 scripts/fwtool.py rom build/rom.bin rtl/gen/boot_rom.v build/rom.hex
+ROM words used: 240
+riscv64-unknown-elf-gcc -march=rv32im_zicsr_zifencei -mabi=ilp32 -mstrict-align -Os -ffreestanding -fno-builtin -nostdlib -Wall -Wextra -Ifw -T fw/app.ld -Wl,-Map=build/app.map -o build/app.elf fw/app_start.S fw/app.c -lgcc
+fw/app.c: In function 'test_time':
+fw/app.c:87:5: warning: this 'while' clause does not guard... [-Wmisleading-indentation]
+   87 |     while (!tmr_n) __asm__ volatile("wfi"); ok(300, tmr_n == 1 && TIMER_TIME_HI == 1); ok(301, PMU_SLEEP_CNT != c); ok(302, PMU_WAKE_STAT & 1); PMU_WAKE_STAT = 1;
+      |     ^~~~~
+fw/app.c:87:45: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'while'
+   87 |     while (!tmr_n) __asm__ volatile("wfi"); ok(300, tmr_n == 1 && TIMER_TIME_HI == 1); ok(301, PMU_SLEEP_CNT != c); ok(302, PMU_WAKE_STAT & 1); PMU_WAKE_STAT = 1;
+      |                                             ^~
+In file included from fw/app.c:3:
+In function 'test_dma',
+    inlined from 'main' at fw/app.c:132:102:
+fw/dot180.h:4:17: warning: array subscript 0 is outside array bounds of 'volatile unsigned int[0]' [-Warray-bounds=]
+    4 | #define REG(a) (*(volatile unsigned int *)(a))
+      |                ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+fw/app.c:111:49: note: in expansion of macro 'REG'
+  111 |     ok(502, dma(0x100, d, 64) == 2 && dst[3] == REG(0x10C)); ok(503, dma(b + 1, d, 4) == 0x14); ok(504, dma(b, d, 0) == 0x14); ok(505, dma(b, 0x100, 4) == 0x24);
+      |                                                 ^~~
+In function 'main':
+cc1: note: source object is likely at address zero
+/usr/lib/gcc/riscv64-unknown-elf/13.2.0/../../../riscv64-unknown-elf/bin/ld: warning: build/app.elf has a LOAD segment with RWX permissions
+riscv64-unknown-elf-objcopy -O binary build/app.elf build/app.bin; riscv64-unknown-elf-size build/rom.elf build/app.elf
+   text	   data	    bss	    dec	    hex	filename
+    960	      0	      0	    960	    3c0	build/rom.elf
+   6884	      0	    804	   7688	   1e08	build/app.elf
+riscv64-unknown-elf-gcc -march=rv32im_zicsr_zifencei -mabi=ilp32 -mstrict-align -Os -ffreestanding -fno-builtin -nostdlib -Wall -Wextra -Ifw -T fw/app.ld -o build/app_regs.elf fw/app_start.S fw/app_regs.c -lgcc
+/usr/lib/gcc/riscv64-unknown-elf/13.2.0/../../../riscv64-unknown-elf/bin/ld: warning: build/app_regs.elf has a LOAD segment with RWX permissions
+riscv64-unknown-elf-objcopy -O binary build/app_regs.elf build/app_regs.bin
+riscv64-unknown-elf-gcc -march=rv32im_zicsr_zifencei -mabi=ilp32 -mstrict-align -Os -ffreestanding -fno-builtin -nostdlib -Wall -Wextra -Ifw -T fw/app.ld -o build/app_bench.elf fw/app_start.S fw/app_bench.c -lgcc
+/usr/lib/gcc/riscv64-unknown-elf/13.2.0/../../../riscv64-unknown-elf/bin/ld: warning: build/app_bench.elf has a LOAD segment with RWX permissions
+riscv64-unknown-elf-objcopy -O binary build/app_bench.elf build/app_bench.bin
+for t in periph jtag cdc bus; do iverilog -g2012 -s tb_$t -o build/$t tb/tb_$t.sv rtl/*.v rtl/gen/*.v; vvp -n build/$t +seed=1 | grep -aE "PASS|FAIL|CHECKER" | tee build/$t.res; grep -q ^PASS build/$t.res; done
+PASS peripherals: 1334 checks
+PASS JTAG: IDCODE, bypass, key, interlock, MBIST clean and with a stuck cell found at word 1123
+PASS handshake: 2115 words over 40 clock ratios
+PASS clock unit: 400 switches, 200 cold and 120 warm resets, no short pulse, recovery from a dead clock
+PASS bus seed 1: 12000 random accesses, 5234 accepted, 6522 refused, 244 timeout or quarantine, longest wait 83 clocks

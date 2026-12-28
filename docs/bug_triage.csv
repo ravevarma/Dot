@@ -1,0 +1,19 @@
+ID,Found by,Severity,File,Symptom,Root cause,Fix,Regression test,Status
+D01,first full-chip run,high,rtl/peripherals.v (spi),boot ROM read rubbish from flash,send and receive shared one shift register; at clk/4 the next bit left before the received bit arrived,separate transmit register,"tb_periph SPI modes, boot",closed
+D02,self review,medium,rtl/peripherals.v (spi),DIV 0 cannot sample in time,two-clock synchroniser delay,DIV 0 acts as 1,tb_periph div 0,closed
+D03,180 nm timing study,high,rtl/peripherals.v (intc),33 ns path,priority loop of 8 comparisons in a row,"tournament tree, registered winner","timing study, fv_intc, tb_periph",closed
+D04,180 nm timing study,high,rtl/dot180_cpu.v,up to 60 ns before sizing,register to ALU to register file and 64-bit carries in one clock,"delayed write, early operands and targets, split counters","isa.sh, test_priv",closed
+D05,180 nm timing study,medium,rtl/bus_interconnect.v,decode and verdict in one clock,long chain,ISSUE state,"tb_bus, fv_bus",closed
+D06,mutant F05,test gap,tb/tb_cdc.sv,badly released reset not seen in simulation,"bench only did power-on resets, where the clock is not running yet",120 warm resets at random phase,mutant F05,closed
+D07,seeds 34 35 39 60 83 89,test and documentation,fw/app.c,"watchdog warned, then reset the self-test","60-tick timeout left about 1100 clocks for handler (620 measured) plus main program, too few","LOAD 200 in the test, rule in the specification",100 seeds,closed
+D08,seeds 4 6 8,test bug,fw/app.c,SYNC_BUSY check failed with a fast clk_aon,second write came after the crossing had finished,two back-to-back writes,100 seeds,closed
+D09,damaged-image case,test bug,tb/tb_soc_top.sv,letter E not decoded,shared static task delay in the bench,"automatic tasks, plain delay",special.sh,closed
+D10,line coverage,test gap,"fw/app.c, tb/tb_periph.sv","user mode, counter carry, masked wake, DMA bus errors never tested",not in the plan,"tests 30-38, 303, 304 and DMA error loop",full regression,closed
+D11,structural audit,info,rtl/dot4.v and CPU,use a synchronous reset whose assertion is asynchronous,inherited style,"accepted: reset lasts at least 8 slow clocks, so any unstable first clock is followed by many clean ones",reset sweeps,"open, accepted risk"
+D12,layout study,medium,timing,estimate after clock tree showed setup missing by 1.18 ns,estimate before routing was pessimistic,none needed: extracted wires give +0.24 ns,reports/gf180_layout.txt,closed
+F01,injected on purpose,-,rtl/cdc_lib.v:27,receiver samples the live bus instead of the frozen copy,"mutation, sha256 598e2d788c157ad7",original line (see fault_lab/F01/change.diff),cdc: caught; tb_cdc: caught,"detected, never in release"
+F02,injected on purpose,-,rtl/crg_cdc_unit.v:37,clock chosen by a plain selector,"mutation, sha256 ea39f554aa5f0d7a",original line (see fault_lab/F02/change.diff),cdc: caught; tb_cdc: caught,"detected, never in release"
+F03,injected on purpose,-,rtl/bus_interconnect.v:70,no immediate answer for an unmapped address,"mutation, sha256 17cad8e7f5c92d80",original line (see fault_lab/F03/change.diff),tb_bus: caught,"detected, never in release"
+F04,injected on purpose,-,rtl/bus_interconnect.v:45,default assignment of the slave select removed,"mutation, sha256 894c102a973453c1",original line (see fault_lab/F04/change.diff),cdc: caught; lint: caught; tb_bus: caught,"detected, never in release"
+F05,injected on purpose,-,rtl/crg_cdc_unit.v:62,system reset released without its clock,"mutation, sha256 d4d8adadfc59f6df",original line (see fault_lab/F05/change.diff),cdc: caught; tb_cdc: caught,"detected, never in release"
+F06,injected on purpose,-,constraints/functional.sdc:37,a false path hides the whole system clock domain,"mutation, sha256 6e3c14d968d4ff57",original line (see fault_lab/F06/change.diff),sta: caught,"detected, never in release"

@@ -1,0 +1,9 @@
+&get -n
+&st
+&dch
+&nf
+&put
+buffer -c -N 12
+topo
+upsize {D}
+dnsize {D}

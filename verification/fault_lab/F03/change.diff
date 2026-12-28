@@ -1,0 +1,11 @@
+--- corrected/bus_interconnect.v
++++ faulty/bus_interconnect.v
+@@ -67,7 +67,7 @@
+   reg fin; reg [2:0] fcause;
+   always @* begin
+     fin = 1'b0; fcause = E_NONE;
+-    if (st == ISSUE) begin fin = (cause_q != E_NONE); fcause = cause_q; end
++    if (st == ISSUE) begin fin = (cause_q != E_NONE) && (cause_q != E_MAP); fcause = cause_q; end
+     else if (st == ACCESS) begin
+       if (acked) begin fin = 1'b1; fcause = serr ? E_SLV : E_NONE; end
+       else if (cnt == TMO[6:0] - 7'd1) begin fin = 1'b1; fcause = E_TMO; end

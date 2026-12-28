@@ -1,0 +1,16 @@
+PASS RV32I boot, RAM, INT8 dot, GPIO=18, UART 8N1 K
+tb/system.sv:24: $finish called at 4270000 (1ps)
+PASS 10004 signed vectors, busy rejection and reset
+tb/dot.sv:27: $finish called at 400210000 (1ps)
+PASS APB valid, busy, partial and unmapped transactions
+tb/apb.sv:24: $finish called at 200000 (1ps)
+dot = 18 (expected 18)
+PASS host mock and device tree compile
+PASS 20000 cycles, 20485 accepted, stall stability, routing and fairness
+tb/banks.sv:58: $finish called at 200020000 (1ps)
+PASS ROM copy interruption, two restarts, GPIO 0x12, UART K at divider 434
+tb/boot.sv:26: $finish called at 181360000 (1ps)
+
+real	0m6.799s
+user	0m4.654s
+sys	0m0.102s

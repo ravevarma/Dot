@@ -1,0 +1,18 @@
+clean control cdc PASS
+clean control lint PASS
+clean control tb_cdc PASS
+clean control tb_bus PASS
+clean control sta PASS
+F01 cdc CDC_UNSYNC CAUGHT | VIOLATION CDC_UNSYNC a[0] (SYS) -> u_crg.cmd_q[0] (AON) without a synchroniser
+F01 tb_cdc CHECKER cdc_data CAUGHT | FATAL: tb/tb_cdc.sv:9: CHECKER cdc_data
+F02 cdc CLOCK_STRUCTURE CAUGHT | VIOLATION CLOCK_STRUCTURE clock net u_crg.clk_sel[0] is made by ordinary logic ($mux) in $flatten\u_crg.$ternary$build/fault_lab/F02/src/crg
+F02 tb_cdc CHECKER clk_pulse CAUGHT | FATAL: tb/tb_cdc.sv:23: CHECKER clk_pulse
+F03 tb_bus CHECKER unmapped_latency CAUGHT | FATAL: tb/tb_bus.sv:53: CHECKER unmapped_latency
+   secondary timeout: ['FAIL hole answered after 67 clocks']
+F04 cdc LATCH CAUGHT | VIOLATION LATCH latch u_bus.hit[0] (1 bits)
+F04 lint LATCH CAUGHT | %Warning-LATCH: build/fault_lab/F04/src/bus_interconnect.v:44:3: Latch inferred for signal 'soc_top.u_core.u_bus.hit' (not all control paths
+F04 tb_bus CHECKER CAUGHT | FATAL: tb/tb_bus.sv:48: CHECKER data
+F05 cdc RESET_SYNC CAUGHT | CDC/RDC/clock/latch structure: FAIL {'CDC_UNSYNC': 50, 'RESET_SYNC': 194}
+F05 tb_cdc CHECKER reset_release CAUGHT | FATAL: tb/tb_cdc.sv:18: CHECKER reset_release
+F06 sta TIMED_COVERAGE_LOST CAUGHT | TIMED_COVERAGE_LOST
+mutants detected by every intended checker: 6 of 6

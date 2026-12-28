@@ -1,0 +1,4 @@
+PASS handshake: 1730 words over 40 clock ratios
+FAIL reset released 1.03 ns before the clock edge
+FATAL: tb/tb_cdc.sv:18: CHECKER reset_release
+       Time: 1487251035  Scope: tb_cdc

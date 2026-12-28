@@ -1,0 +1,10 @@
+--- corrected/bus_interconnect.v
++++ faulty/bus_interconnect.v
+@@ -42,7 +42,6 @@
+                       s_adr;
+   reg [NS-1:0] hit;
+   always @* begin
+-    hit = {NS{1'b0}};
+     if (rom) hit[0] = 1'b1;
+     else if (ram) hit[1] = 1'b1;
+     else if (regs) hit[4'd2 + adr_x[15:12]] = 1'b1;

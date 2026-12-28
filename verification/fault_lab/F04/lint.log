@@ -1,0 +1,7 @@
+%Warning-LATCH: build/fault_lab/F04/src/bus_interconnect.v:44:3: Latch inferred for signal 'soc_top.u_core.u_bus.hit' (not all control paths of combinational always assign a value)
+                                                               : ... Suggest use of always_latch for intentional latches
+   44 |   always @* begin
+      |   ^~~~~~
+                ... For warning description see https://verilator.org/warn/LATCH?v=5.020
+                ... Use "/* verilator lint_off LATCH */" and lint_on around source to disable this message.
+%Error: Exiting due to 1 warning(s)

@@ -1,0 +1,3 @@
+FAIL word 0 got 12665 want 0d612
+FATAL: tb/tb_cdc.sv:9: CHECKER cdc_data
+       Time: 98485  Scope: tb_cdc

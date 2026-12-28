@@ -1,0 +1,2 @@
+PASS bus seed 1: 12000 random accesses, 5234 accepted, 6522 refused, 244 timeout or quarantine, longest wait 83 clocks
+tb/tb_bus.sv:69: $finish called at 978670000 (1ps)

@@ -1,0 +1,4 @@
+PASS handshake: 1730 words over 40 clock ratios
+FAIL 373 short clock pulses in 400 switches
+FATAL: tb/tb_cdc.sv:23: CHECKER clk_pulse
+       Time: 1146439645  Scope: tb_cdc

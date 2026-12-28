@@ -1,0 +1,11 @@
+--- corrected/cdc_lib.v
++++ faulty/cdc_lib.v
+@@ -24,7 +24,7 @@
+     if (!drst_n) begin ack <= 1'b0; seen <= 1'b0; dvalid <= 1'b0; ddata <= {W{1'b0}}; end
+     else begin
+       dvalid <= 1'b0; ack <= req_d; seen <= req_d;
+-      if (req_d != seen) begin dvalid <= 1'b1; ddata <= hold; end
++      if (req_d != seen) begin dvalid <= 1'b1; ddata <= sdata; end
+     end
+ endmodule
+ `default_nettype wire

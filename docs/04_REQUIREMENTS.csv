@@ -1,0 +1,25 @@
+ID,Requirement,Status,Evidence
+P1-1,"One RV32IMC core with standard traps preferred",PARTLY: RV32IM without C,docs/01 section 2; DECISIONS 2
+P1-2,"50 MHz target, 75 and 100 MHz evaluated",STUDY ONLY: 50 MHz met after routing in public GF180; 75 and 100 not met,reports/gf180_layout.txt; reports/speed_study.txt
+P1-3,"Block diagram, ASCII and editable",PASS,docs/01; docs/block_diagram.svg
+P1-4,"Memory map with errors before side effects",PASS,tb_bus; app_regs; fv_bus
+P1-5,"Bit-level register catalogue from one source",PASS,csr/csr.py; docs/02
+P1-6,"Fair arbitration, 64-clock timeout, quarantine, DMA rules",PASS,tb_bus; fv_bus; tb_periph
+P1-7,"Glitch-free clock change, reset release, crossings",PASS in simulation and structure audit,tb_cdc; cdc_check.py
+P1-8,"Legal floorplan, PDN, pads",BLOCKED: no kit,docs/01 section 11; FOUNDRY_BLOCKERS.md
+P1-9,"SDC for functional, bypass, scan, capture, JTAG, MBIST",PARTLY: functional and JTAG only,constraints/functional.sdc
+P2-1,"Complete synthesizable RTL",PASS,rtl/
+P2-2,"Six isolated mutants and a combined one",PASS,DOT-180-Verification.zip
+P3-1,"6 of 6 mutants detected",PASS,reports/mutants.csv
+P3-2,"100 full-system seeds, 10000 accepted random transactions",PASS: 100 seeds and about 26000 accepted,reports/seeds_100.log; reports/bus.log
+P3-3,"CPU differential test",PASS,reports/isa.log
+P3-4,"Lint in two tools, formal",PASS,reports/formal.log
+P3-5,"Functional coverage bins",NOT RUN,open work
+P3-6,"RTL against netlist equivalence proof",NOT RUN: gate simulation instead,reports/gates.log
+P3-7,"Scan insertion, ATPG",NOT RUN,open work
+P3-8,"Gate simulation with delays",NOT RUN,open work
+P4-1,"Fresh rebuild of the exported files and full regression",PASS,reports/release_rebuild.log
+P4-2,"Makefile with all targets, fail closed",PASS,Makefile; scripts/need_scl.sh
+P4-3,"SCL mapping and sign-off",BLOCKED: no kit,FOUNDRY_BLOCKERS.md
+P4-4,"Proposal draft",PASS as draft,proposal
+P4-5,"FPGA",NOT RUN,open work

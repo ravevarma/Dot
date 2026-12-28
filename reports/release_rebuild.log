@@ -1,0 +1,12 @@
+Rebuild from DOT-180-v2-RTL.zip in an empty folder, 28 Dec 2026
+doctor exit 0 1 s
+generate exit 0 0 s
+firmware exit 0 0 s
+lint exit 0 3 s
+blocks exit 0 26 s
+special exit 0 49 s
+cdc exit 0 1 s
+isa exit 0 26 s
+formal exit 0 24 s
+full-chip seeds: 100 of 100 passed
+all rtl files identical to the reviewed source: yes (cmp)

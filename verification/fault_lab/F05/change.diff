@@ -1,0 +1,11 @@
+--- corrected/crg_cdc_unit.v
++++ faulty/crg_cdc_unit.v
+@@ -59,7 +59,7 @@
+   cdc_reset u_raon(.clk(clk_aon), .arst_n(por_n), .bypass(scan_mode), .rst_n(aon_n));
+   assign rst_por_n_aon = aon_n;
+   wire sys_arst_n = por_n & (scan_mode | ~sysrst);
+-  cdc_reset u_rsys(.clk(clk_free), .arst_n(sys_arst_n), .bypass(scan_mode), .rst_n(rst_n));
++  assign rst_n = sys_arst_n;
+   wire saon_n;                                     // always-on logic that must reset WITH the system
+   cdc_reset u_rsa (.clk(clk_aon),  .arst_n(sys_arst_n), .bypass(scan_mode), .rst_n(saon_n));
+ 
