@@ -9,15 +9,16 @@ def step(title, tcl):
     for l in filter(None, map(str.strip, tcl.splitlines())):
         d.evalTclString("set ok %s/.ok; file delete $ok; if {[catch {%s} m]} {puts \"ERROR: $m\"} else {close [open $ok w]}; flush stdout" % (B, l))
         if not os.path.exists(B + "/.ok"): sys.exit("stopped at: " + l)
+STAGE2 = os.environ.get("LAYOUT_STAGE") == "2"      # the clock-tree tool accepts one clock per pin, so the SRAM pin clocks come back in a fresh process
 step("load", f"""
 set_thread_count 2
 define_corners ss ff
-read_lef {G}/lef/gf180mcu_5LM_1TM_9K_9t_tech.lef
+"""+("" if STAGE2 else f"""read_lef {G}/lef/gf180mcu_5LM_1TM_9K_9t_tech.lef
 read_lef {G}/lef/gf180mcu_5LM_1TM_9K_9t_sc.lef
-read_liberty -corner ss {B}/ss_125C_4v50.lib
+""")+f"""read_liberty -corner ss {B}/ss_125C_4v50.lib
 read_liberty -corner ff {B}/ff_n40C_5v50.lib
-read_verilog {B}/{N}.v
-link_design soc_core
+"""+(f"read_db {B}/{N}_tree.odb" if STAGE2 else f"""read_verilog {B}/{N}.v
+link_design soc_core""")+f"""
 set ::PERIOD {PER}
 source constraints/functional.sdc
 set_dont_use {{{C}*_1 {C}dly* {C}lat* {C}fillcap*}}
@@ -27,19 +28,20 @@ set_layer_rc -layer Metal4 -resistance 2.25637E-01 -capacitance 1.50688E-04
 set_layer_rc -layer Metal5 -resistance 5.85545E-02 -capacitance 1.55595E-04
 set_wire_rc -signal -layer Metal3
 set_wire_rc -clock -layer Metal4""")
-um = lambda v: round(v * tech.getDB().getTech().getDbUnitsPerMicron()); fp = d.getFloorplan(); E = 12
-fp.initFloorplan(odb.Rect(0,0,um(SIDE),um(SIDE)), odb.Rect(um(E),um(E),um(SIDE-E),um(SIDE-E)), fp.findSite("GF018hv5v_green_sc9"))
-T = tech.getDB().getTech()
-for i in range(1, 6):
-    l = T.findLayer(f"Metal{i}"); fp.makeTracks(l, l.getOffsetX(), l.getPitchX(), l.getOffsetY(), l.getPitchY())
-step("pins, taps, power grid", f"""
+if not STAGE2:
+  um = lambda v: round(v * tech.getDB().getTech().getDbUnitsPerMicron()); fp = d.getFloorplan(); E = 12
+  fp.initFloorplan(odb.Rect(0,0,um(SIDE),um(SIDE)), odb.Rect(um(E),um(E),um(SIDE-E),um(SIDE-E)), fp.findSite("GF018hv5v_green_sc9"))
+  T = tech.getDB().getTech()
+  for i in range(1, 6):
+      l = T.findLayer(f"Metal{i}"); fp.makeTracks(l, l.getOffsetX(), l.getPitchX(), l.getOffsetY(), l.getPitchY())
+  step("pins, taps, power grid", f"""
 place_pins -hor_layers Metal3 -ver_layers Metal4
 tapcell -distance 100 -tapcell_master {C}filltie -endcap_master {C}endcap
 source {G}/openROAD/pdn/global_connect.tcl
 global_connect
 source {G}/openROAD/pdn/pdn_grid_strategy_9t_6M.cfg
 pdngen""")
-step("placement and buffering", f"""
+  step("placement and buffering", f"""
 set_routing_layers -signal Metal2-Metal5 -clock Metal3-Metal5
 set_global_routing_layer_adjustment Metal2-Metal5 0.25
 global_placement -density 0.62
@@ -48,16 +50,22 @@ repair_design -slew_margin 15 -cap_margin 15
 repair_tie_fanout {C}tieh/Z
 repair_tie_fanout {C}tiel/ZN
 detailed_placement""")
-step("clock tree", f"""
+  step("clock tree", f"""
 repair_clock_inverters
+delete_generated_clock [get_clocks {{RREF* RALT*}}]
 clock_tree_synthesis -root_buf {C}clkbuf_16 -buf_list {{{C}clkbuf_4 {C}clkbuf_8 {C}clkbuf_16}} -sink_clustering_enable
+write_db {B}/{N}_tree.odb""")
+  sys.stdout.flush(); os.environ["LAYOUT_STAGE"] = "2"; os.execv(sys.executable, [sys.executable, *sys.argv])
+step("timing repair with the full constraints", f"""
+set_routing_layers -signal Metal2-Metal5 -clock Metal3-Metal5
+set_global_routing_layer_adjustment Metal2-Metal5 0.25
 set_propagated_clock [all_clocks]
 estimate_parasitics -placement
 repair_clock_nets
 detailed_placement
 estimate_parasitics -placement
 repair_timing -setup
-repair_timing -hold
+repair_timing -hold -hold_margin 0.12
 detailed_placement
 check_placement -verbose
 write_db {B}/{N}_cts.odb""")

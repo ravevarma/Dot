@@ -1,5 +1,5 @@
 all 12288 register addresses: PASS seed 1 checks 72 clocks 19574009 ref 21.69 alt 48.19 aon 1375 ns
-image A damaged, B used: PASS seed 5 checks 172 clocks 4876261 ref 22.25 alt 37.31 aon 1361 ns
+image A damaged, B used: PASS seed 5 checks 172 clocks 4876297 ref 22.25 alt 37.31 aon 1361 ns
 both images damaged, refused: PASS seed 5 refused both damaged images
 planted SRAM fault found: PASS MBIST found the planted memory fault
 dot product of 256 INT8 pairs, clocks: loop 32346, unrolled 23733, dot4 8967

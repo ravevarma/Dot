@@ -129,7 +129,7 @@ Unless noted, the reset is the system reset and software and hardware updates in
 | Offset | Register | Access | Reset | Bits | Field | Field access | Meaning |
 |---|---|---|---|---|---|---|---|
 | 0x00 | TIME_LO | RW | 0x00000000 | 31:0 | LO | RW | time. software write wins over the tick |
-| 0x04 | TIME_HI | RW | 0x00000000 | 31:0 | HI | RW | time |
+| 0x04 | TIME_HI | RW | 0x00000000 | 31:0 | HI | RW | time. a write to either half replaces the tick of that clock, the other half does not change |
 | 0x08 | CMP_LO | RW | 0xFFFFFFFF | 31:0 | LO | RW | compare |
 | 0x0C | CMP_HI | RW | 0xFFFFFFFF | 31:0 | HI | RW | compare |
 | 0x10 | PRESC | RW | 0x00000031 | 15:0 | P | RW | one tick per P+1 clocks, 1 us at 50 MHz |
@@ -192,4 +192,4 @@ Active high. All can wake the core through PMU.WAKE_MASK. The timer has its own 
 | 5 | GPIO | level | any PEND bit |
 | 6 | DMA | level | DONE or ERR, and IE |
 | 7 | WDT_WARN | edge | edge LOAD/2 of the watchdog count (rounded down) |
-| 8 | MBIST | level | MBIST finished |
+| 8 | MBIST | level | MBIST finished. No clear bit: pending until the next self-test starts, disable it in INTC |

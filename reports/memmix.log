@@ -1,0 +1,10 @@
+seed 1: PASS memory mix: 6770 reads checked, 270 DMA runs, 98321 refused during self-test, 113 DMA stops; planted faults found: 12 of 12
+seed 2: PASS memory mix: 6675 reads checked, 270 DMA runs, 98351 refused during self-test, 116 DMA stops; planted faults found: 12 of 12
+seed 3: PASS memory mix: 6817 reads checked, 270 DMA runs, 98118 refused during self-test, 116 DMA stops; planted faults found: 12 of 12
+seed 4: PASS memory mix: 6673 reads checked, 270 DMA runs, 98068 refused during self-test, 115 DMA stops; planted faults found: 12 of 12
+seed 5: PASS memory mix: 6691 reads checked, 270 DMA runs, 98248 refused during self-test, 113 DMA stops; planted faults found: 12 of 12
+seed 6: PASS memory mix: 6802 reads checked, 270 DMA runs, 98325 refused during self-test, 113 DMA stops; planted faults found: 12 of 12
+seed 7: PASS memory mix: 6709 reads checked, 270 DMA runs, 98210 refused during self-test, 116 DMA stops; planted faults found: 12 of 12
+seed 8: PASS memory mix: 6733 reads checked, 270 DMA runs, 98143 refused during self-test, 113 DMA stops; planted faults found: 12 of 12
+seed 9: PASS memory mix: 6709 reads checked, 270 DMA runs, 98141 refused during self-test, 114 DMA stops; planted faults found: 12 of 12
+seed 10: PASS memory mix: 6679 reads checked, 270 DMA runs, 98277 refused during self-test, 111 DMA stops; planted faults found: 12 of 12

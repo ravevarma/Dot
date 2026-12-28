@@ -60,7 +60,7 @@ BLOCKS = [
   (0x14,"PEND","W1C",0,"IRQ 5 while nonzero. A simultaneous new edge wins",["7:0 PEND W1C 0 | edge seen"])]),
  ("TIMER", 0x8000, "64-bit timer", [
   (0x00,"TIME_LO","RW",0,"software write wins over the tick",["31:0 LO RW 0 | time"]),
-  (0x04,"TIME_HI","RW",0,"",["31:0 HI RW 0 | time"]),
+  (0x04,"TIME_HI","RW",0,"a write to either half replaces the tick of that clock, the other half does not change",["31:0 HI RW 0 | time"]),
   (0x08,"CMP_LO","RW",0xFFFFFFFF,"",["31:0 LO RW FFFFFFFF | compare"]),
   (0x0C,"CMP_HI","RW",0xFFFFFFFF,"",["31:0 HI RW FFFFFFFF | compare"]),
   (0x10,"PRESC","RW",49,"",["15:0 P RW 31 | one tick per P+1 clocks, 1 us at 50 MHz"]),
@@ -89,4 +89,4 @@ BLOCKS = [
   (0x1C,"MBIST_ADDR","RO",0,"",["12:0 WORD RO 0 | first failing word"]),
   (0x20,"PINS","RO",0,"synchronised",["0:0 TEST_EN RO 0 | test_en pin"])]),
 ]
-IRQS = [(1,"UART_RX","level","byte waiting and RX_IE"),(2,"UART_TX","level","FIFO empty and TX_IE"),(3,"SPI","level","DONE and IE"),(4,"I2C","level","DONE and IE"),(5,"GPIO","level","any PEND bit"),(6,"DMA","level","DONE or ERR, and IE"),(7,"WDT_WARN","edge","edge LOAD/2 of the watchdog count (rounded down)"),(8,"MBIST","level","MBIST finished")]
+IRQS = [(1,"UART_RX","level","byte waiting and RX_IE"),(2,"UART_TX","level","FIFO empty and TX_IE"),(3,"SPI","level","DONE and IE"),(4,"I2C","level","DONE and IE"),(5,"GPIO","level","any PEND bit"),(6,"DMA","level","DONE or ERR, and IE"),(7,"WDT_WARN","edge","edge LOAD/2 of the watchdog count (rounded down)"),(8,"MBIST","level","MBIST finished. No clear bit: pending until the next self-test starts, disable it in INTC")]

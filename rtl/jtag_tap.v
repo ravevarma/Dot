@@ -2,7 +2,7 @@
 // IDCODE has manufacturer field 0 because no JEDEC number is assigned to this project.
 `default_nettype none
 module jtag_tap(input wire tck, input wire por_n, input wire scan_mode, input wire tms, input wire tdi, output reg tdo, output reg tdo_oe,
-  input wire clk, input wire rst_n, input wire test_en_s, input wire [4:0] status, output wire bist_start);
+  input wire clk, input wire rst_n, input wire test_en_s, input wire core_on, input wire [4:0] status, output reg bist_start);
   localparam TLR=4'd0,RTI=4'd1,SDS=4'd2,CDR=4'd3,SHD=4'd4,E1D=4'd5,PDR=4'd6,E2D=4'd7,UDR=4'd8,SIS=4'd9,CIR=4'd10,SHI=4'd11,E1I=4'd12,PIR=4'd13,E2I=4'd14,UIR=4'd15;
   localparam I_ID=4'h1, I_STAT=4'h8, I_BIST=4'h9;
   wire trst_n; cdc_reset u_r(.clk(tck), .arst_n(por_n), .bypass(scan_mode), .rst_n(trst_n));
@@ -25,9 +25,14 @@ module jtag_tap(input wire tck, input wire por_n, input wire scan_mode, input wi
       if (ack_t) req <= 0; else if (s == UDR && ir == I_BIST && dr[15:0] == 16'hB157) req <= 1;
     end
   // 4-phase request to the system clock. Honoured only while the test_en pin is high.
-  wire req_s; reg req_q;
+  // The self-test runs on the gated core clock. So the start stays up until that clock has really ticked (core_on); a
+  // one-clock pulse was lost while the core slept, and STATUS went on showing the old result. (Review finding R3-01)
+  // A probe may stop TCK right after the scan, then req stays high for ever. After a warm reset that OLD request must not
+  // start a second self-test: the first three clocks after reset only acknowledge, they never start. (Review finding R3-02)
+  wire req_s; reg req_q; reg [2:0] arm;
   tech_sync2 u_rq(.clk(clk), .rst_n(rst_n), .d(req), .q(req_s)); tech_sync2 u_ak(.clk(tck), .rst_n(trst_n), .d(req_q), .q(ack_t));
-  always @(posedge clk or negedge rst_n) if (!rst_n) req_q <= 0; else req_q <= req_s;
-  assign bist_start = req_s & ~req_q & test_en_s;
+  always @(posedge clk or negedge rst_n) if (!rst_n) begin req_q <= 0; arm <= 0; bist_start <= 0; end
+    else begin req_q <= req_s; arm <= {arm[1:0], 1'b1};
+      if (req_s & ~req_q & test_en_s & arm[2]) bist_start <= 1; else if (core_on) bist_start <= 0; end
 endmodule
 `default_nettype wire

@@ -19,6 +19,9 @@ reset:
     li   sp, 0x17FE0
     j    rom_main
 rom_mbist:                       # registers only: SRAM is about to be erased
+    csrw mie, zero               # the caller's interrupts and trap handler live in SRAM: switch both off (R3-05)
+    la   t0, rom_trap
+    csrw mtvec, t0
     li   s0, 0x1000B000
     li   t0, 0xB157
     sw   t0, 0x14(s0)

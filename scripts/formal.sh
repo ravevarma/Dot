@@ -9,4 +9,5 @@ run() { prove $1 $2 "$3"; a=$?; mkdir -p build/fv/bad; f=$(echo $3 | cut -d' ' -
 run fifo fv_fifo "formal/fv_fifo.v rtl/peripherals.v rtl/tech_cells.v" 's/assert (n <= 8)/assert (n <= 7)/'
 run intc fv_intc "formal/fv_intc.v rtl/peripherals.v rtl/tech_cells.v" 's/assert (iq <= 8)/assert (iq <= 7)/'
 run bus fv_bus "formal/fv_bus.v rtl/bus_interconnect.v rtl/gen/csr_access.v" 's/assert (stbs <= T)/assert (stbs < T)/'
+run timer fv_timer "formal/fv_timer.v rtl/peripherals.v rtl/tech_cells.v" 's/else if (t) r <= r + 1;/else if (t) r <= r + 2;/'
 exit $rc

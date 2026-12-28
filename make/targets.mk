@@ -20,9 +20,9 @@ doctor: ; bash scripts/doctor.sh
 lint: ; verilator --lint-only -Wall -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL -Wno-WIDTHEXPAND -Wno-WIDTHTRUNC -Wno-SYNCASYNCNET --top soc_top $(R) && iverilog -g2005 -Wall -s soc_top -o /dev/null $(R) && yosys -q -p "read_verilog $(R); hierarchy -check -top soc_top; proc; opt; check -assert" && echo "PASS lint in 3 tools"
 $(B)/vl/tb_vl: firmware $(wildcard rtl/*.v tb/*.sv) ; bash scripts/build_vl.sh $(B)/vl $(R)
 sim: $(B)/vl/tb_vl ; bash scripts/seeds.sh 1 10 $(B)/vl/tb_vl reports/seeds_smoke.log
-review: ; for f in tb/review/R*.sv; do iverilog -g2012 -s tb_review -o $(B)/review $$f $(R); vvp -n $(B)/review | tee $(B)/review.res; ! grep -qE 'expected|FATAL' $(B)/review.res; echo "PASS reviewer test $$f"; done; bash tb/review/run_round2.sh . | tee $(B)/round2.res; echo "PASS reviewer tests of round 2"
-blocks: firmware review ; for t in periph jtag cdc bus reset counters; do iverilog -g2012 -s tb_$$t -o $(B)/$$t tb/tb_$$t.sv $(R); vvp -n $(B)/$$t +seed=1 | grep -aE "PASS|FAIL|CHECKER" | tee $(B)/$$t.res; grep -q ^PASS $(B)/$$t.res; done
-special: $(B)/vl/tb_vl ; bash scripts/special.sh
+review: ; for f in tb/review/R*.sv; do iverilog -g2012 -s tb_review -o $(B)/review $$f $(R); vvp -n $(B)/review | tee $(B)/review.res; ! grep -qE 'expected|FATAL' $(B)/review.res; echo "PASS reviewer test $$f"; done; bash tb/review/run_round2.sh . | tee $(B)/round2.res; echo "PASS reviewer tests of round 2"; bash tb/review/run_round3.sh . | tee $(B)/round3.res; echo "PASS tests of round 3"
+blocks: firmware review ; for t in periph jtag tap i2c scan cdc bus reset counters; do iverilog -g2012 -s tb_$$t -o $(B)/$$t tb/tb_$$t.sv tb/models.sv $(R); vvp -n $(B)/$$t +seed=1 | grep -aE "PASS|FAIL|CHECKER" | tee $(B)/$$t.res; grep -q ^PASS $(B)/$$t.res; done
+special: $(B)/vl/tb_vl ; bash scripts/special.sh; bash scripts/memmix.sh; python3 scripts/bootfuzz.py 40 | tee reports/bootfuzz.log
 isa: ; bash scripts/isa.sh
 regression: lint blocks special isa cdc ; bash scripts/seeds.sh 1 100 $(B)/vl/tb_vl reports/seeds_100.log
 formal: ; bash scripts/formal.sh
@@ -32,6 +32,7 @@ mutants: ; python3 scripts/mutants.py
 synth: ; bash scripts/synth_gf.sh $(B)/gf/soc $(R)
 gatesim: ; bash scripts/gates.sh $(B)/gf/soc.v
 sta: ; python3 scripts/sta.py $(B)/gf/soc.v 20 ss_125C_4v50
+sdc-check: ; python3 scripts/sdc_check.py | tee reports/sdc_check.log
 gf-layout: ; python3 scripts/layout_gf.py soc 1350 20
 smoke: doctor generate firmware lint blocks sim ; @echo "PASS smoke"
 # ---- sign-off targets. They need licensed SCL data. Missing data = failure, never a silent skip.
@@ -40,4 +41,4 @@ package-check: ; python3 scripts/package.py check
 archives: ; python3 scripts/package.py build
 release: smoke cdc ; @bash scripts/need_scl.sh release
 clean: ; rm -rf $(B)
-.PHONY: review generate firmware doctor lint sim blocks special isa regression formal cdc rdc mutants synth gatesim sta gf-layout smoke equiv dft floorplan place cts route extract power drc lvs antenna package-check archives release clean
+.PHONY: sdc-check review generate firmware doctor lint sim blocks special isa regression formal cdc rdc mutants synth gatesim sta gf-layout smoke equiv dft floorplan place cts route extract power drc lvs antenna package-check archives release clean
