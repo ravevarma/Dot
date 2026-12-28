@@ -1,3 +1,4 @@
+APPLIES TO COMMIT 13bb997, NOT TO LATER RTL.
 PUBLIC GF180MCU STUDY, 9-track 5 V cells, NOT SCL. soc_core logic without SRAM and pads, die 1350 x 1350 um, 28 Dec 2026
 corners: slow 125C 4.5 V with largest wires; fast -40C 5.5 V with smallest wires. Period 20 ns.
 ROUTE_DRC 0

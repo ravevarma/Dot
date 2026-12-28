@@ -33,9 +33,19 @@ riscv64-unknown-elf-objcopy -O binary build/app_regs.elf build/app_regs.bin
 riscv64-unknown-elf-gcc -march=rv32im_zicsr_zifencei -mabi=ilp32 -mstrict-align -Os -ffreestanding -fno-builtin -nostdlib -Wall -Wextra -Ifw -T fw/app.ld -o build/app_bench.elf fw/app_start.S fw/app_bench.c -lgcc
 /usr/lib/gcc/riscv64-unknown-elf/13.2.0/../../../riscv64-unknown-elf/bin/ld: warning: build/app_bench.elf has a LOAD segment with RWX permissions
 riscv64-unknown-elf-objcopy -O binary build/app_bench.elf build/app_bench.bin
-for t in periph jtag cdc bus; do iverilog -g2012 -s tb_$t -o build/$t tb/tb_$t.sv rtl/*.v rtl/gen/*.v; vvp -n build/$t +seed=1 | grep -aE "PASS|FAIL|CHECKER" | tee build/$t.res; grep -q ^PASS build/$t.res; done
+for f in tb/review/R*.sv; do iverilog -g2012 -s tb_review -o build/review $f rtl/*.v rtl/gen/*.v; vvp -n build/review | tee build/review.res; ! grep -qE 'expected|FATAL' build/review.res; echo "PASS reviewer test $f"; done
+POR at 25001
+rst_n high sampled 34531 AON elapsed          10 aon_rst_n 1
+run at tick          48 cnt   100
+warn after          50
+expired after         100
+reset after         101
+tb/review/R1.sv:28: $finish called at 148500000 (1ps)
+PASS reviewer test tb/review/R1.sv
+for t in periph jtag cdc bus reset; do iverilog -g2012 -s tb_$t -o build/$t tb/tb_$t.sv rtl/*.v rtl/gen/*.v; vvp -n build/$t +seed=1 | grep -aE "PASS|FAIL|CHECKER" | tee build/$t.res; grep -q ^PASS build/$t.res; done
 PASS peripherals: 1334 checks
 PASS JTAG: IDCODE, bypass, key, interlock, MBIST clean and with a stuck cell found at word 1123
 PASS handshake: 2115 words over 40 clock ratios
 PASS clock unit: 400 switches, 200 cold and 120 warm resets, no short pulse, recovery from a dead clock
 PASS bus seed 1: 12000 random accesses, 5234 accepted, 6522 refused, 244 timeout or quarantine, longest wait 83 clocks
+PASS reset and watchdog timing: 1235 checks

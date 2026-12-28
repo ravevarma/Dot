@@ -139,7 +139,7 @@ Unless noted, the reset is the system reset and software and hardware updates in
 
 | Offset | Register | Access | Reset | Bits | Field | Field access | Meaning |
 |---|---|---|---|---|---|---|---|
-| 0x00 | LOAD | RW | 0x0000FFFF | 15:0 | LOAD | RW | timeout in clk_aon cycles. bus error while SYNC_BUSY |
+| 0x00 | LOAD | RW | 0x0000FFFF | 15:0 | LOAD | RW | timeout in clk_aon cycles, 0 acts as 1. bus error while SYNC_BUSY |
 | 0x04 | CTRL | RW | 0x00000000 | 0:0 | EN | RW | enable (set only). once enabled only a reset disables it. Bus error while SYNC_BUSY |
 | 0x08 | KICK | WO | 0x00000000 | 15:0 | KEY | WO | 0x6B1C restarts the count. wrong key is a bus error. Bus error while SYNC_BUSY |
 | 0x0C | STATUS | RO | 0x00000000 | 0:0 | SYNC_BUSY | RO | settings still travelling to clk_aon |
@@ -191,5 +191,5 @@ Active high. All can wake the core through PMU.WAKE_MASK. The timer has its own 
 | 4 | I2C | level | DONE and IE |
 | 5 | GPIO | level | any PEND bit |
 | 6 | DMA | level | DONE or ERR, and IE |
-| 7 | WDT_WARN | edge | half of the watchdog time has passed |
+| 7 | WDT_WARN | edge | edge LOAD/2 of the watchdog count (rounded down) |
 | 8 | MBIST | level | MBIST finished |

@@ -20,7 +20,8 @@ doctor: ; bash scripts/doctor.sh
 lint: ; verilator --lint-only -Wall -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL -Wno-WIDTHEXPAND -Wno-WIDTHTRUNC -Wno-SYNCASYNCNET --top soc_top $(R) && iverilog -g2005 -Wall -s soc_top -o /dev/null $(R) && yosys -q -p "read_verilog $(R); hierarchy -check -top soc_top; proc; opt; check -assert" && echo "PASS lint in 3 tools"
 $(B)/vl/tb_vl: firmware $(wildcard rtl/*.v tb/*.sv) ; bash scripts/build_vl.sh $(B)/vl $(R)
 sim: $(B)/vl/tb_vl ; bash scripts/seeds.sh 1 10 $(B)/vl/tb_vl reports/seeds_smoke.log
-blocks: firmware ; for t in periph jtag cdc bus; do iverilog -g2012 -s tb_$$t -o $(B)/$$t tb/tb_$$t.sv $(R); vvp -n $(B)/$$t +seed=1 | grep -aE "PASS|FAIL|CHECKER" | tee $(B)/$$t.res; grep -q ^PASS $(B)/$$t.res; done
+review: ; for f in tb/review/R*.sv; do iverilog -g2012 -s tb_review -o $(B)/review $$f $(R); vvp -n $(B)/review | tee $(B)/review.res; ! grep -qE 'expected|FATAL' $(B)/review.res; echo "PASS reviewer test $$f"; done
+blocks: firmware review ; for t in periph jtag cdc bus reset; do iverilog -g2012 -s tb_$$t -o $(B)/$$t tb/tb_$$t.sv $(R); vvp -n $(B)/$$t +seed=1 | grep -aE "PASS|FAIL|CHECKER" | tee $(B)/$$t.res; grep -q ^PASS $(B)/$$t.res; done
 special: $(B)/vl/tb_vl ; bash scripts/special.sh
 isa: ; bash scripts/isa.sh
 regression: lint blocks special isa cdc ; bash scripts/seeds.sh 1 100 $(B)/vl/tb_vl reports/seeds_100.log
@@ -39,4 +40,4 @@ package-check: ; python3 scripts/package.py check
 archives: ; python3 scripts/package.py build
 release: smoke cdc ; @bash scripts/need_scl.sh release
 clean: ; rm -rf $(B)
-.PHONY: generate firmware doctor lint sim blocks special isa regression formal cdc rdc mutants synth gatesim sta gf-layout smoke equiv dft floorplan place cts route extract power drc lvs antenna package-check archives release clean
+.PHONY: review generate firmware doctor lint sim blocks special isa regression formal cdc rdc mutants synth gatesim sta gf-layout smoke equiv dft floorplan place cts route extract power drc lvs antenna package-check archives release clean

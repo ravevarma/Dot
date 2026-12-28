@@ -6,6 +6,8 @@ Everything below ran on 28 December 2026 with open tools on the files in this pa
 |---|---|---|---|
 | Lint, 3 tools | `make lint` | PASS | - |
 | Peripherals, JTAG, clock unit, bus | `make blocks` | PASS, 1334 peripheral checks | `reports/blocks.log` |
+| Reset length and watchdog edges, swept | `make blocks` | PASS, 1235 checks | `reports/blocks.log` |
+| Reviewer test from round 1 | `make review` | PASS (failed before the fix) | `tb/review/R1.sv` |
 | Bus, random, 2 masters, slow, silent and late slaves | `tb_bus` seeds 1 to 5 | PASS, 60,000 accesses: about 26,000 accepted, 32,600 refused as specified, 1,330 timed out or quarantined | `reports/bus.log` |
 | CPU, official tests | `make isa` | 64 pass, 3 fail, all 3 for features not claimed: `ma_data` (hardware misaligned access), `breakpoint` (triggers), `pmpaddr` (PMP) | `reports/isa.log` |
 | CPU, random programs against mini-rv32ima | `make isa` | 60 of 60 equal, about 600 instructions each | `reports/isa.log` |
@@ -16,7 +18,7 @@ Everything below ran on 28 December 2026 with open tools on the files in this pa
 | Unbounded proofs | `make formal` | 3 of 3, each also refutes a planted false claim | `reports/formal.log` |
 | Deliberate faults | `make mutants` | 6 of 6 caught by every intended checker, clean control passes | `reports/mutants.csv`, fault lab |
 | Firmware on mapped gates, and again on the gates of the routed layout (GF180, no delays) | `make gatesim` | PASS, PASS | `reports/gates.log`, `gates_final.log` |
-| Place and route study, public GF180, 50 MHz | `make gf-layout` | routing, antenna, slew: 0 violations. Setup +0.24 ns, hold +0.14 ns | `reports/gf180_layout.txt` |
+| Place and route study, public GF180, 50 MHz, **of commit 13bb997, before the round 1 fixes** | `make gf-layout` | routing, antenna, slew: 0 violations. Setup +0.24 ns, hold +0.14 ns | `reports/gf180_layout.txt` |
 | Everything above except mutants, gates and layout, from the exported archive in an empty folder | see README | PASS, 100 of 100 seeds | `reports/release_rebuild.log` |
 
 ## Deliberate faults
@@ -31,6 +33,10 @@ Everything below ran on 28 December 2026 with open tools on the files in this pa
 
 ## What failed on the way
 Three rounds of the 100-seed run were needed: 95, then 94, then 100. The first two logs are kept. All causes were in the tests, and each was confirmed by numbers before changing anything (`bug_triage.csv`, D07 and D08). Real design bugs: D01 to D05.
+
+## Review round 1
+ChatGPT found two real errors that all 100 chip runs, the proofs and the mutants had missed. Reason: no test compared reset length or watchdog edges with the numbers in the specification. The self-test only asked whether they happened.
+After the fixes every check was repeated except the layout. The quick timing estimate before the clock tree fell from +0.38 to +0.02 ns, so the layout must be repeated before anyone quotes 50 MHz for this version.
 
 ## Not covered
 - Real metastability, analog behaviour, gate delays: simulation cannot show them. No MTBF figure is given because the library data is missing.

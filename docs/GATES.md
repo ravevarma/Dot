@@ -14,7 +14,8 @@ Approval owner for every row: **[APPLICANT to name a human]**. An automated run 
 | G09 | Rebuild from export | identical, all pass | PASS | `reports/release_rebuild.log` | - |
 | G10 | Functional coverage bins | all hit or justified | NOT RUN | - | build the model |
 | G11 | Netlist equivalence proof | equal | NOT RUN | firmware on gates passes | run LEC |
-| G12 | Public GF180 layout study | 50 MHz, clean routing | PASS as a study | `reports/gf180_layout.txt` | does not count for SCL |
+| G12 | Public GF180 layout study | 50 MHz, clean routing | OUT OF DATE: passed for commit 13bb997 | `reports/gf180_layout.txt` | repeat for the current RTL; does not count for SCL |
+| G20 | Independent review | two rounds in a row without a confirmed bug | round 1: 2 bugs, fixed | `REVIEW.md` | round 2 |
 | G13 | Gate simulation with delays | pass | NOT RUN | - | after final layout |
 | G14 | FPGA on a board | runs | NOT RUN | - | choose board, write clock cells |
 | G15 | Scan, ATPG | coverage target | NOT RUN | hooks only | needs cells |

@@ -93,14 +93,17 @@ module crg_cdc_unit(
   cdc_handshake #(.W(17)) u_cmd(.sclk(clk_free), .srst_n(rst_n), .svalid(go), .sdata(w_kick ? {en, load} : {en_n, load_n}),
     .sready(busy_n), .dclk(clk_aon), .drst_n(saon_n), .dvalid(cmd_v), .ddata(cmd_q));
   reg [15:0] cnt; reg run, warn_t, expired;
+  wire [16:0] warn_at = {2'b00, cmd_q[15:1]} + {16'd0, cmd_q[0]} + 17'd1;      // LOAD - LOAD/2 + 1
   always @(posedge clk_aon or negedge saon_n)
     if (!saon_n) begin cnt <= 16'd0; run <= 1'b0; warn_t <= 1'b0; expired <= 1'b0; end
     else begin
       expired <= 1'b0;
       if (cmd_v) begin run <= cmd_q[16]; cnt <= cmd_q[15:0]; end
       else if (run) begin
-        if (cnt == 16'd0) expired <= 1'b1; else cnt <= cnt - 16'd1;
-        if (cnt == {1'b0, cmd_q[15:1]}) warn_t <= ~warn_t;
+        // The clock edge that takes the count from 1 to 0 is number LOAD, so the decision is made at 1, not at 0.
+        // Same for the warning at edge LOAD/2 (rounded down). LOAD 0 acts as 1. (Review finding R1-02: both were one late.)
+        if (cnt <= 16'd1) expired <= 1'b1; else cnt <= cnt - 16'd1;
+        if ({1'b0, cnt} == warn_at) warn_t <= ~warn_t;
       end
     end
   wire warn_s; reg warn_q;
@@ -113,7 +116,10 @@ module crg_cdc_unit(
   tech_sync2 u_sw(.clk(clk_aon), .rst_n(aon_n), .d(swreq), .q(sw_a));
   assign sys_req_any = lost | expired | sw_a;
   always @(posedge clk_aon or negedge aon_n)
-    if (!aon_n) begin sysrst <= 1'b0; stretch <= 4'd0; cause <= 4'b0001; force_q <= 1'b0; end
+    // Power-on takes the same path as every other reset: request active, then a counted length. So even a very short
+    // por_n pulse gives a full-length reset. (Review finding R1-01: por_n used to skip the counter.)
+    // Consequence: without clk_aon the chip never leaves reset.
+    if (!aon_n) begin sysrst <= 1'b1; stretch <= 4'd7; cause <= 4'b0001; force_q <= 1'b0; end
     else if (!sysrst) begin
       force_q <= 1'b0;
       if (sys_req_any) begin

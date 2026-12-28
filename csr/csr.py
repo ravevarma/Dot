@@ -66,7 +66,7 @@ BLOCKS = [
   (0x10,"PRESC","RW",49,"",["15:0 P RW 31 | one tick per P+1 clocks, 1 us at 50 MHz"]),
   (0x14,"CTRL","RW",1,"",["0:0 EN RW 1 | count"])]),
  ("WDT", 0x9000, "watchdog, runs on clk_aon", [
-  (0x00,"LOAD","RW",0xFFFF,"bus error while SYNC_BUSY",["15:0 LOAD RW FFFF | timeout in clk_aon cycles"]),
+  (0x00,"LOAD","RW",0xFFFF,"bus error while SYNC_BUSY",["15:0 LOAD RW FFFF | timeout in clk_aon cycles, 0 acts as 1"]),
   (0x04,"CTRL","RW",0,"once enabled only a reset disables it. Bus error while SYNC_BUSY",["0:0 EN RW 0 | enable (set only)"]),
   (0x08,"KICK","WO",0,"wrong key is a bus error. Bus error while SYNC_BUSY",["15:0 KEY WO 0 | 0x6B1C restarts the count"]),
   (0x0C,"STATUS","RO",0,"",["0:0 SYNC_BUSY RO 0 | settings still travelling to clk_aon"])]),
@@ -89,4 +89,4 @@ BLOCKS = [
   (0x1C,"MBIST_ADDR","RO",0,"",["12:0 WORD RO 0 | first failing word"]),
   (0x20,"PINS","RO",0,"synchronised",["0:0 TEST_EN RO 0 | test_en pin"])]),
 ]
-IRQS = [(1,"UART_RX","level","byte waiting and RX_IE"),(2,"UART_TX","level","FIFO empty and TX_IE"),(3,"SPI","level","DONE and IE"),(4,"I2C","level","DONE and IE"),(5,"GPIO","level","any PEND bit"),(6,"DMA","level","DONE or ERR, and IE"),(7,"WDT_WARN","edge","half of the watchdog time has passed"),(8,"MBIST","level","MBIST finished")]
+IRQS = [(1,"UART_RX","level","byte waiting and RX_IE"),(2,"UART_TX","level","FIFO empty and TX_IE"),(3,"SPI","level","DONE and IE"),(4,"I2C","level","DONE and IE"),(5,"GPIO","level","any PEND bit"),(6,"DMA","level","DONE or ERR, and IE"),(7,"WDT_WARN","edge","edge LOAD/2 of the watchdog count (rounded down)"),(8,"MBIST","level","MBIST finished")]
