@@ -5,9 +5,11 @@ Everything below ran on 28 December 2026 with open tools on the files in this pa
 | Check | Command | Result | Evidence |
 |---|---|---|---|
 | Lint, 3 tools | `make lint` | PASS | - |
-| Peripherals, JTAG, clock unit, bus | `make blocks` | PASS, 1334 peripheral checks | `reports/blocks.log` |
+| Peripherals, JTAG, clock unit, bus | `make blocks` | PASS, 1345 peripheral checks | `reports/blocks.log` |
 | Reset length and watchdog edges, swept | `make blocks` | PASS, 1235 checks | `reports/blocks.log` |
 | Reviewer test from round 1 | `make review` | PASS (failed before the fix) | `tb/review/R1.sv` |
+| 64-bit counters compared every clock near the wrap | `make blocks` | PASS, 12 seeds of 300,000 clocks | `reports/blocks.log` |
+| Reviewer tests from round 2 | `make review` | PASS (all five failed before the fixes) | `tb/review/ROUND2.md` |
 | Bus, random, 2 masters, slow, silent and late slaves | `tb_bus` seeds 1 to 5 | PASS, 60,000 accesses: about 26,000 accepted, 32,600 refused as specified, 1,330 timed out or quarantined | `reports/bus.log` |
 | CPU, official tests | `make isa` | 64 pass, 3 fail, all 3 for features not claimed: `ma_data` (hardware misaligned access), `breakpoint` (triggers), `pmpaddr` (PMP) | `reports/isa.log` |
 | CPU, random programs against mini-rv32ima | `make isa` | 60 of 60 equal, about 600 instructions each | `reports/isa.log` |
@@ -37,6 +39,10 @@ Three rounds of the 100-seed run were needed: 95, then 94, then 100. The first t
 ## Review round 1
 ChatGPT found two real errors that all 100 chip runs, the proofs and the mutants had missed. Reason: no test compared reset length or watchdog edges with the numbers in the specification. The self-test only asked whether they happened.
 After the fixes every check was repeated except the layout. The quick timing estimate before the clock tree fell from +0.38 to +0.02 ns, so the layout must be repeated before anyone quotes 50 MHz for this version.
+
+## Review round 2
+Five findings, all confirmed on b478463 with the reviewer's own tests. R2-05 was created by our own speed-up D04. R2-01 escaped the first bus proof because no property said that a late answer must always end a quarantine; that property now exists and finds the old bug. The two open questions of the reviewer were decided: a refused DMA control word has no effect at all, and both counter halves must agree in every clock.
+Quick timing estimate before the clock tree at 50 MHz: +0.09 ns. The layout has not been repeated.
 
 ## Not covered
 - Real metastability, analog behaviour, gate delays: simulation cannot show them. No MTBF figure is given because the library data is missing.

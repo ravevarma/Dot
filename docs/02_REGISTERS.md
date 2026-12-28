@@ -151,7 +151,7 @@ Unless noted, the reset is the system reset and software and hardware updates in
 | 0x00 | SRC | RW | 0x00000000 | 31:0 | SRC | RW | word-aligned address. ROM or SRAM. Bus error while busy |
 | 0x04 | DST | RW | 0x00000000 | 31:0 | DST | RW | word-aligned address. SRAM only. Bus error while busy |
 | 0x08 | LEN | RW | 0x00000000 | 15:0 | LEN | RW | bytes, multiple of 4, 4 to 32768. bus error while busy |
-| 0x0C | CTRL | WO | 0x00000000 | 0:0 | START | WO | begin. START while busy is a bus error |
+| 0x0C | CTRL | WO | 0x00000000 | 0:0 | START | WO | begin. START while busy, or both bits together, is a bus error and changes nothing |
 |  |  |  |  | 1:1 | ABORT | WO | stop after the current word |
 | 0x10 | STATUS | MIX | 0x00000000 | 0:0 | BUSY | RO | running |
 |  |  |  |  | 1:1 | DONE | W1C | finished without error |

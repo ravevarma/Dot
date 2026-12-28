@@ -38,6 +38,8 @@ module tb_soc_top;
   always @(dut.u_core.u_diag.s1) if (dut.u_core.u_diag.s1 == 32'hDEADC10C) alt_run = 0;
   // planted memory fault: one cell of bank 3 cannot hold a 1. The self-test at the end must find it.
   always @(negedge dut.u_core.clkc) if (fault != 0) dut.u_core.u_sram.g_bank[3].u_ram.mem[11'h400][5] = 1'b0;
+  // the clock may restart only for a masked source or for an interrupt that really ends WFI (R2-03)
+  reg ce_q = 1; integer aw = 0; always @(negedge dut.u_core.clk) if (dut.u_core.rst_n === 1) begin if (dut.u_core.core_en && !ce_q && !(|(dut.u_core.u_pmu.pend & dut.u_core.u_pmu.mask))) aw = 4; else if (aw > 0) begin aw--; if (aw == 0 && dut.u_core.c_wfi) $fatal(1, "CHECKER useless_wake"); end ce_q = dut.u_core.core_en; end else begin aw = 0; ce_q = 1; end
   wire [31:0] st = dut.u_core.u_diag.s0;
   always @(st) if (st[31:16] == 16'h600D || st[31:20] == 12'hBAD) begin #1000;
     if (st == 32'hBADB0071 && exp == "KE") begin #250000; if (got != "KE") $fatal(1, "terminal %s", got); $display("\nPASS seed %0d refused both damaged images", seed); $finish; end

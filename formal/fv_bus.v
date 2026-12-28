@@ -5,7 +5,7 @@ module fv_bus(input clk, input [1:0] rq, input [1:0] we, insn, input [63:0] adr,
   localparam T = 5; wire [1:0] ack; wire err; wire [31:0] rdt; wire [13:0] stb; wire swe; wire [31:0] sadr, sdat, ea; wire [3:0] ssel; wire busy, ev, em, ew; wire [2:0] ec; wire [13:0] quar;
   bus_interconnect #(.TMO(T)) d(.clk(clk), .rst_n(rst_n), .m_req(rq), .m_we(we), .m_insn(insn), .m_adr(adr), .m_dat(dat), .m_sel(sel), .m_ack(ack), .m_err(err), .m_rdt(rdt), .s_stb(stb), .s_we(swe), .s_adr(sadr), .s_dat(sdat), .s_sel(ssel),
     .s_ack(sack), .s_err(serr), .s_rdt(448'b0), .busy(busy), .e_adr(ea), .e_valid(ev), .e_mst(em), .e_we(ew), .e_cause(ec), .e_clr(eclr), .quar(quar), .q_clr(qclr));
-  reg [1:0] prq = 0, pack = 0, pwe = 0, pin = 0; reg [63:0] pa = 0, pd = 0; reg [7:0] ps = 0; reg [13:0] pstb = 0; reg [5:0] w0 = 0, w1 = 0; reg pv = 0; reg [7:0] stbs = 0;
+  reg [1:0] prq = 0, pack = 0, pwe = 0, pin = 0; reg [63:0] pa = 0, pd = 0; reg [7:0] ps = 0; reg [13:0] pstb = 0; reg [5:0] w0 = 0, w1 = 0; reg pv = 0; reg [13:0] late = 0; always @(posedge clk) late <= rst_n ? (sack & ~stb) : 14'd0; reg [7:0] stbs = 0;
   genvar g; generate for (g = 0; g < 2; g = g + 1) begin : env always @(posedge clk) if (pv && rst_n) begin
       if (prq[g] && !pack[g]) assume(rq[g] && we[g] == pwe[g] && insn[g] == pin[g] && adr[32*g+:32] == pa[32*g+:32] && dat[32*g+:32] == pd[32*g+:32] && sel[4*g+:4] == ps[4*g+:4]);
       if (pack[g]) assume(!rq[g]); end end endgenerate
@@ -20,6 +20,7 @@ module fv_bus(input clk, input [1:0] rq, input [1:0] we, insn, input [63:0] adr,
     if (stb[0]) assert (!swe); if (|stb[13:2]) assert (ssel == 4'hf && sadr[1:0] == 0);   // P5 ROM read only, registers full words
     if (stb[0]) assert (sadr < 32'h2000); if (stb[1]) assert (sadr >= 32'h10000 && sadr < 32'h18000); if (|stb[13:2]) assert (sadr >= 32'h10000000 && sadr < 32'h1000C000);
     assert (w0 <= LIM); assert (w1 <= LIM);                    // P6 bounded wait: this is liveness with a number
+    assert ((quar & late) == 0);                               // P8 a late answer ALWAYS ends the quarantine, whatever else happens (R2-01)
     assert (stbs <= T);                                        // P7 timeout is never late
   end
 endmodule

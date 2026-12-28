@@ -1,5 +1,5 @@
-domains: {'SYS': 265, 'AON': 20, 'REF': 7, 'ALT': 4, 'TCK': 14}
-info: {'scan muxes seen in functional mode': 262, 'synchronised': 35, 'flip-flop groups with synchronised reset': 237, 'reset synchroniser stages': 7}
+domains: {'SYS': 266, 'AON': 20, 'REF': 7, 'ALT': 4, 'TCK': 14}
+info: {'scan muxes seen in functional mode': 263, 'synchronised': 35, 'flip-flop groups with synchronised reset': 237, 'reset synchroniser stages': 7}
 crossings: {'AON->SYS': 7, 'ALT->SYS': 1, 'ALT->REF': 1, 'SYS->AON': 3, 'REF->SYS': 1, 'REF->ALT': 2, 'SYS->REF': 1, 'PIN->SYS': 13, 'SYS->TCK': 5, 'TCK->SYS': 1}
 VIOLATION CDC_UNSYNC a[0] (SYS) -> u_crg.cmd_q[0] (AON) without a synchroniser
 VIOLATION CDC_UNSYNC a[10] (SYS) -> u_crg.cmd_q[0] (AON) without a synchroniser

@@ -7,7 +7,10 @@ module dma(input wire clk, input wire rst_n, input wire sel, input wire we, inpu
   reg [31:0] src, dst; reg [15:0] len, cnt; reg busy, done, err, ie, stop, gap; reg [2:0] code;
   assign active = busy; assign irq = ie & (done | err);
   wire w = sel & we;
-  assign bad = w & busy & (a == 12'h000 || a == 12'h004 || a == 12'h008 || (a == 12'h00C && d[0]));
+  assign bad = w & busy & (a == 12'h000 || a == 12'h004 || a == 12'h008) | w & (a == 12'h00C) & d[0] & (busy | d[1]);
+  // CTRL: START alone or ABORT alone. START while busy, or both bits together, is a bus error and changes nothing
+  // (review finding R2-02: a refused write used to abort the running transfer).
+  wire abort = w & (a == 12'h00C) & d[1] & ~d[0];
   wire start = w & (a == 12'h00C) & d[0] & ~d[1] & ~busy;
   wire [32:0] se = {1'b0, src} + {17'b0, len}, de = {1'b0, dst} + {17'b0, len};   // one past the end
   wire s_ok = (src[31:13] == 0 && se <= 33'h2000) || (src[31:15] == 17'd2 && se <= 33'h18000);
@@ -21,7 +24,7 @@ module dma(input wire clk, input wire rst_n, input wire sel, input wire we, inpu
         12'h000: if (!busy) src <= d;
         12'h004: if (!busy) dst <= d;
         12'h008: if (!busy) len <= d[15:0];
-        12'h00C: if (busy && d[1]) stop <= 1'b1;
+        12'h00C: if (busy && abort) stop <= 1'b1;
         12'h010: begin if (d[1]) done <= 1'b0; if (d[2]) err <= 1'b0; end
         12'h014: ie <= d[0];
         default: ;
@@ -39,7 +42,7 @@ module dma(input wire clk, input wire rst_n, input wire sel, input wire we, inpu
           else begin
             cnt <= cnt + 16'd4;
             if (cnt + 16'd4 == len) begin busy <= 0; done <= 1; end   // finished beats a late abort
-            else if (stop || (w && a == 12'h00C && d[1])) begin busy <= 0; err <= 1; code <= 3'd6; end
+            else if (stop || abort) begin busy <= 0; err <= 1; code <= 3'd6; end
             else begin m_we <= 0; m_adr <= src + {16'b0, cnt} + 32'd4; gap <= 1; end
           end
         end

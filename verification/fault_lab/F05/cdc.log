@@ -1,11 +1,11 @@
-domains: {'SYS': 265, 'AON': 20, 'REF': 7, 'ALT': 4, 'TCK': 14}
+domains: {'SYS': 266, 'AON': 20, 'REF': 7, 'ALT': 4, 'TCK': 14}
 info: {'waived bundle bits': 17, 'synchronised': 35, 'scan muxes seen in functional mode': 44, 'flip-flop groups with synchronised reset': 44, 'reset synchroniser stages': 6}
 crossings: {'AON->SYS': 7, 'ALT->SYS': 1, 'ALT->REF': 1, 'SYS->AON': 3, 'REF->SYS': 1, 'REF->ALT': 2, 'SYS->REF': 1, 'PIN->SYS': 13, 'SYS->TCK': 5, 'TCK->SYS': 1}
 VIOLATION CDC_UNSYNC por_n[0] (PIN) -> c_ret[0] (SYS) without a synchroniser
 VIOLATION CDC_UNSYNC por_n[0] (PIN) -> m_req[0] (SYS) without a synchroniser
 VIOLATION CDC_UNSYNC por_n[0] (PIN) -> m_we[0] (SYS) without a synchroniser
-VIOLATION CDC_UNSYNC por_n[0] (PIN) -> u_cpu.cy_c[0] (SYS) without a synchroniser
-VIOLATION CDC_UNSYNC por_n[0] (PIN) -> u_cpu.ir_c[0] (SYS) without a synchroniser
+VIOLATION CDC_UNSYNC por_n[0] (PIN) -> u_cpu.cy_full[0] (SYS) without a synchroniser
+VIOLATION CDC_UNSYNC por_n[0] (PIN) -> u_cpu.ir_full[0] (SYS) without a synchroniser
 VIOLATION CDC_UNSYNC por_n[0] (PIN) -> u_cpu.mcause[0] (SYS) without a synchroniser
 VIOLATION CDC_UNSYNC por_n[0] (PIN) -> u_cpu.mcounteren[0] (SYS) without a synchroniser
 VIOLATION CDC_UNSYNC por_n[0] (PIN) -> u_cpu.mcycle[0] (SYS) without a synchroniser
@@ -18,6 +18,7 @@ VIOLATION CDC_UNSYNC por_n[0] (PIN) -> u_cpu.ms_mpie[0] (SYS) without a synchron
 VIOLATION CDC_UNSYNC por_n[0] (PIN) -> u_cpu.ms_mpp[0] (SYS) without a synchroniser
 VIOLATION CDC_UNSYNC por_n[0] (PIN) -> u_cpu.ms_tw[0] (SYS) without a synchroniser
 VIOLATION CDC_UNSYNC por_n[0] (PIN) -> u_cpu.mtvec[0] (SYS) without a synchroniser
+VIOLATION CDC_UNSYNC por_n[0] (PIN) -> u_cpu.no_count[0] (SYS) without a synchroniser
 VIOLATION CDC_UNSYNC por_n[0] (PIN) -> u_cpu.pc[0] (SYS) without a synchroniser
 VIOLATION CDC_UNSYNC por_n[0] (PIN) -> u_cpu.priv[0] (SYS) without a synchroniser
 VIOLATION CDC_UNSYNC por_n[0] (PIN) -> u_cpu.second_half[0] (SYS) without a synchroniser
@@ -29,8 +30,8 @@ VIOLATION CDC_UNSYNC por_n[0] (PIN) -> u_dot.u.valid[0] (SYS) without a synchron
 VIOLATION CDC_UNSYNC u_crg.sysrst[0] (AON) -> c_ret[0] (SYS) without a synchroniser
 VIOLATION CDC_UNSYNC u_crg.sysrst[0] (AON) -> m_req[0] (SYS) without a synchroniser
 VIOLATION CDC_UNSYNC u_crg.sysrst[0] (AON) -> m_we[0] (SYS) without a synchroniser
-VIOLATION CDC_UNSYNC u_crg.sysrst[0] (AON) -> u_cpu.cy_c[0] (SYS) without a synchroniser
-VIOLATION CDC_UNSYNC u_crg.sysrst[0] (AON) -> u_cpu.ir_c[0] (SYS) without a synchroniser
+VIOLATION CDC_UNSYNC u_crg.sysrst[0] (AON) -> u_cpu.cy_full[0] (SYS) without a synchroniser
+VIOLATION CDC_UNSYNC u_crg.sysrst[0] (AON) -> u_cpu.ir_full[0] (SYS) without a synchroniser
 VIOLATION CDC_UNSYNC u_crg.sysrst[0] (AON) -> u_cpu.mcause[0] (SYS) without a synchroniser
 VIOLATION CDC_UNSYNC u_crg.sysrst[0] (AON) -> u_cpu.mcounteren[0] (SYS) without a synchroniser
 VIOLATION CDC_UNSYNC u_crg.sysrst[0] (AON) -> u_cpu.mcycle[0] (SYS) without a synchroniser
@@ -40,7 +41,6 @@ VIOLATION CDC_UNSYNC u_crg.sysrst[0] (AON) -> u_cpu.mie[7] (SYS) without a synch
 VIOLATION CDC_UNSYNC u_crg.sysrst[0] (AON) -> u_cpu.minstret[0] (SYS) without a synchroniser
 VIOLATION CDC_UNSYNC u_crg.sysrst[0] (AON) -> u_cpu.ms_mie[0] (SYS) without a synchroniser
 VIOLATION CDC_UNSYNC u_crg.sysrst[0] (AON) -> u_cpu.ms_mpie[0] (SYS) without a synchroniser
-VIOLATION CDC_UNSYNC u_crg.sysrst[0] (AON) -> u_cpu.ms_mpp[0] (SYS) without a synchroniser
-CDC/RDC/clock/latch structure: FAIL {'CDC_UNSYNC': 50, 'RESET_SYNC': 194}
+CDC/RDC/clock/latch structure: FAIL {'CDC_UNSYNC': 52, 'RESET_SYNC': 194}
 Warning: Replacing memory \p with list of registers. See build/fault_lab/F05/src/dot4.v:16
 Warning: Yosys has only limited support for tri-state logic at the moment. (build/fault_lab/F05/src/soc_top.v:5)

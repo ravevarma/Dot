@@ -38,7 +38,8 @@ After two rounds in a row without a confirmed design bug, more talking adds litt
 | Round | Reviewer | Commit | Findings | Confirmed | Rejected |
 |---|---|---|---|---|---|
 | 1 | ChatGPT | 13bb997 | 2 | 2 (R1-01, R1-02) | 0 |
-| 2 | open | newest `main` | - | - | - |
+| 2 | ChatGPT | b478463 | 5 | 5 (R2-01 to R2-05) | 0 |
+| 3 | open | newest `main` after the round 2 fixes are merged | - | - | - |
 
 Reviewer tests that confirmed a bug are kept unchanged in `tb/review/` and run in every `make blocks`.
 Also mentioned in round 1: software can clear a quarantine bit while the late answer is still on its way. That is written in the specification, section 4, as software's risk, so it is not counted as a finding. A trigger that causes harm **without** software clearing the bit would be.

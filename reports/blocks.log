@@ -33,7 +33,7 @@ riscv64-unknown-elf-objcopy -O binary build/app_regs.elf build/app_regs.bin
 riscv64-unknown-elf-gcc -march=rv32im_zicsr_zifencei -mabi=ilp32 -mstrict-align -Os -ffreestanding -fno-builtin -nostdlib -Wall -Wextra -Ifw -T fw/app.ld -o build/app_bench.elf fw/app_start.S fw/app_bench.c -lgcc
 /usr/lib/gcc/riscv64-unknown-elf/13.2.0/../../../riscv64-unknown-elf/bin/ld: warning: build/app_bench.elf has a LOAD segment with RWX permissions
 riscv64-unknown-elf-objcopy -O binary build/app_bench.elf build/app_bench.bin
-for f in tb/review/R*.sv; do iverilog -g2012 -s tb_review -o build/review $f rtl/*.v rtl/gen/*.v; vvp -n build/review | tee build/review.res; ! grep -qE 'expected|FATAL' build/review.res; echo "PASS reviewer test $f"; done
+for f in tb/review/R*.sv; do iverilog -g2012 -s tb_review -o build/review $f rtl/*.v rtl/gen/*.v; vvp -n build/review | tee build/review.res; ! grep -qE 'expected|FATAL' build/review.res; echo "PASS reviewer test $f"; done; bash tb/review/run_round2.sh . | tee build/round2.res; echo "PASS reviewer tests of round 2"
 POR at 25001
 rst_n high sampled 34531 AON elapsed          10 aon_rst_n 1
 run at tick          48 cnt   100
@@ -42,10 +42,56 @@ expired after         100
 reset after         101
 tb/review/R1.sv:28: $finish called at 148500000 (1ps)
 PASS reviewer test tb/review/R1.sv
-for t in periph jtag cdc bus reset; do iverilog -g2012 -s tb_$t -o build/$t tb/tb_$t.sv rtl/*.v rtl/gen/*.v; vvp -n build/$t +seed=1 | grep -aE "PASS|FAIL|CHECKER" | tee build/$t.res; grep -q ^PASS build/$t.res; done
-PASS peripherals: 1334 checks
+f48f5e3bedbee152ed4de90b390aeff9eaecc596
+=== R2_01 control +early ===
+quarantine=0001 expected 0001
+PASS SRAM retry
+/home/claude/dot/tb/review/tb_R2_01.sv:28: $finish called at 1430000 (1ps)
+=== R2_01 trigger ===
+quarantine=0001 expected 0001
+PASS SRAM retry
+/home/claude/dot/tb/review/tb_R2_01.sv:28: $finish called at 1430000 (1ps)
+=== R2_02 control +startonly ===
+store fault mcause=7 mtval=1000a00c bytes=  128 done=1 error=0 code=0
+PASS rejected command had no effect
+/home/claude/dot/tb/review/tb_R2_02.sv:26: $finish called at 28760000 (1ps)
+=== R2_02 trigger ===
+store fault mcause=7 mtval=1000a00c bytes=  128 done=1 error=0 code=0
+PASS rejected command had no effect
+/home/claude/dot/tb/review/tb_R2_02.sv:26: $finish called at 28760000 (1ps)
+=== R2_03 control +enabled ===
+MTIE=1 mask=00 core_en=1 WFI=0 WAKE_STAT.CPU_IRQ=1 sleeps=    1
+PASS wake status
+/home/claude/dot/tb/review/tb_R2_03.sv:24: $finish called at 27700000 (1ps)
+=== R2_03 trigger ===
+MTIE=0 mask=00 core_en=0 WFI=1 WAKE_STAT.CPU_IRQ=0 sleeps=    0
+PASS wake status
+/home/claude/dot/tb/review/tb_R2_03.sv:24: $finish called at 27700000 (1ps)
+=== R2_04 control +scratch ===
+retire pulses=2 minstret=2 x2=7
+PASS retire interface
+/home/claude/dot/tb/review/tb_R2_04.sv:16: $finish called at 11920000 (1ps)
+=== R2_04 trigger ===
+retire pulses=2 minstret=6 x2=7
+PASS retire interface
+/home/claude/dot/tb/review/tb_R2_04.sv:16: $finish called at 11920000 (1ps)
+=== R2_05 control +earlier ===
+ticks=7 decode model=0000000100000001 expected=00000001 x2=00000001
+PASS counter sample
+/home/claude/dot/tb/review/tb_R2_05.sv:25: $finish called at 12100000 (1ps)
+ticks=7 decode model=0000000100000000 expected=00000000 x2=00000000
+PASS counter sample
+/home/claude/dot/tb/review/tb_R2_05.sv:25: $finish called at 12100000 (1ps)
+=== R2_05 trigger ===
+ticks=7 decode model=0000000100000000 expected=00000001 x2=00000001
+PASS counter sample
+/home/claude/dot/tb/review/tb_R2_05.sv:25: $finish called at 12100000 (1ps)
+PASS reviewer tests of round 2
+for t in periph jtag cdc bus reset counters; do iverilog -g2012 -s tb_$t -o build/$t tb/tb_$t.sv rtl/*.v rtl/gen/*.v; vvp -n build/$t +seed=1 | grep -aE "PASS|FAIL|CHECKER" | tee build/$t.res; grep -q ^PASS build/$t.res; done
+PASS peripherals: 1345 checks
 PASS JTAG: IDCODE, bypass, key, interlock, MBIST clean and with a stuck cell found at word 1123
 PASS handshake: 2115 words over 40 clock ratios
 PASS clock unit: 400 switches, 200 cold and 120 warm resets, no short pulse, recovery from a dead clock
 PASS bus seed 1: 12000 random accesses, 5234 accepted, 6522 refused, 244 timeout or quarantine, longest wait 83 clocks
 PASS reset and watchdog timing: 1235 checks
+PASS counters: 300000 clocks compared, 2352 wraps, 34480 counter reads, 46104 retire pulses

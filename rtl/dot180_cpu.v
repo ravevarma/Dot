@@ -30,6 +30,7 @@ module dot180_cpu #(
     input  wire [63:0] mtime,        // wall clock, readable as the "time" CSR
     output wire        insn,         // this request is an instruction fetch
     output wire        wfi,          // sleeping in WFI
+    output wire        irq_wake,     // an interrupt is pending AND enabled in mie: exactly what ends WFI
     output wire        retire        // pulses once per finished instruction
 );
     // ---- states -----------------------------------------------------------
@@ -46,7 +47,7 @@ module dot180_cpu #(
     reg        ms_tw;                             // mstatus: trap WFI in user mode
     reg [31:0] mtvec, mscratch, mepc, mcause, mtval, mcounteren;
     reg        mie_s, mie_t, mie_e;               // software / timer / external enables
-    reg [63:0] mcycle, minstret; reg cy_c, ir_c;
+    reg [63:0] mcycle, minstret; reg cy_full, ir_full, no_count;
 
     // ---- working registers ----------------------------------------------------
     reg [31:0] ir;                                // current instruction
@@ -195,6 +196,7 @@ module dot180_cpu #(
     // User mode can always be interrupted, otherwise a program could freeze the machine.
     wire [2:0] irq_act = {irq_ext & mie_e, irq_soft & mie_s, irq_timer & mie_t};
     wire       irq_any = |irq_act;
+    assign     irq_wake = irq_any;           // the power unit must use the same condition (review finding R2-03)
     wire       irq_go  = irq_any && (ms_mie || priv != 2'd3);
     wire [3:0] irq_num = irq_act[2] ? 4'd11 : irq_act[1] ? 4'd3 : 4'd7;
 
@@ -261,12 +263,18 @@ module dot180_cpu #(
 
     // ==== the state machine ===================================================================
     always @(posedge clk) begin
-        // 64-bit counters in two halves: the carry is stored for one clock, so no 64-bit carry chain is needed.
-        {cy_c, mcycle[31:0]}   <= {1'b0, mcycle[31:0]} + 33'd1;
-        if (cy_c) mcycle[63:32] <= mcycle[63:32] + 32'd1;
-        done   <= 1'b0; ir_c <= 1'b0;
-        if (done) {ir_c, minstret[31:0]} <= {1'b0, minstret[31:0]} + 33'd1;
-        if (ir_c) minstret[63:32] <= minstret[63:32] + 32'd1;
+        // 64-bit counters in two halves without a 64-bit carry chain: a flag remembers "the low half is all ones", so
+        // both halves change in the same clock and software can never see one half old and one half new
+        // (review finding R2-05). A CSR write to either half replaces that clock's count.
+        mcycle[31:0] <= mcycle[31:0] + 32'd1;
+        cy_full      <= (mcycle[31:0] == 32'hFFFF_FFFE);
+        if (cy_full) mcycle[63:32] <= mcycle[63:32] + 32'd1;
+        done <= 1'b0; no_count <= 1'b0;
+        if (done && !no_count) begin
+            minstret[31:0] <= minstret[31:0] + 32'd1;
+            ir_full        <= (minstret[31:0] == 32'hFFFF_FFFE);
+            if (ir_full) minstret[63:32] <= minstret[63:32] + 32'd1;
+        end
 
         case (state)
         // ---- ask for the next instruction, unless an interrupt wants in first
@@ -354,10 +362,11 @@ module dot180_cpu #(
                         12'h341: mepc       <= {csr_w[31:2], 2'b00};
                         12'h342: mcause     <= csr_w;
                         12'h343: mtval      <= csr_w;
-                        12'hB00: mcycle[31:0]    <= csr_w;
-                        12'hB80: mcycle[63:32]   <= csr_w;
-                        12'hB02: begin minstret[31:0]  <= csr_w; done <= 0; end
-                        12'hB82: begin minstret[63:32] <= csr_w; done <= 0; end
+                        12'hB00: begin mcycle <= {mcycle[63:32], csr_w}; cy_full <= &csr_w; end
+                        12'hB80: begin mcycle <= {csr_w, mcycle[31:0]};  cy_full <= cy_full; end
+                        // The writing instruction finishes like any other (retire pulses, R2-04) but does not count itself.
+                        12'hB02: begin minstret[31:0]  <= csr_w; ir_full <= &csr_w; no_count <= 1; end
+                        12'hB82: begin minstret[63:32] <= csr_w; no_count <= 1; end
                         default: ;
                     endcase
                 end else case (csr)
@@ -430,7 +439,7 @@ module dot180_cpu #(
             state <= S_FETCH; req <= 0; we <= 0; pc <= RESET_PC; priv <= 2'd3;
             ms_mie <= 0; ms_mpie <= 0; ms_mpp <= 0; ms_tw <= 0;
             mie_s <= 0; mie_t <= 0; mie_e <= 0; mtvec <= 0; mcounteren <= 0;
-            mcause <= 0; mcycle <= 0; minstret <= 0; cy_c <= 0; ir_c <= 0; second_half <= 0; done <= 0;
+            mcause <= 0; mcycle <= 0; minstret <= 0; cy_full <= 0; ir_full <= 0; no_count <= 0; second_half <= 0; done <= 0;
         end
     end
 endmodule

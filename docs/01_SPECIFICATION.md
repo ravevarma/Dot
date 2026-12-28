@@ -24,6 +24,7 @@ Editable drawing: `block_diagram.svg`. Pads: 26 signals (`soc_top.v`). Supply pa
 | Reset vector | `0x00000000` |
 | Traps | standard `mepc/mcause/mtval/mret`. Causes 0,1,2,3,4,5,6,7,8,11. Misaligned access traps before the bus is touched |
 | Interrupts | 11 external (from INTC), 7 timer. `mtvec` direct or vectored |
+| Counters | `mcycle` and `minstret` are true 64-bit counters: both halves change in the same clock. A write to one half replaces that clock's count, an instruction that writes `minstret` does not count itself. Software must still read high, low, high |
 | Bus faults | precise: fetch 1, load 5, store 7 |
 | Speed | 10.5 clocks per instruction measured in the self-test, about 4.7 million instructions/s at 50 MHz. No cache |
 
@@ -52,7 +53,7 @@ Registered Wishbone B4 Classic style. Request → choose → check → issue →
 
 ## 5. DMA
 One channel, whole words, addresses count up. ROM or SRAM to SRAM only. Length 4 to 32768 bytes. Checked **before** the first transfer: alignment, range,
-wrap-around, and upward overlap (destination inside the source). Downward overlap is allowed. Abort stops after the current word. A bus error stops it at once with a code.
+wrap-around, and upward overlap (destination inside the source). Downward overlap is allowed. Control word: START alone or ABORT alone. START while busy, or both bits together, is refused as a whole: bus error, nothing changes, a running transfer continues. ABORT stops after the current word. A bus error stops it at once with a code.
 
 ## 6. Clocks, reset, sleep
 | Clock | Source | Limits |
@@ -66,7 +67,7 @@ wrap-around, and upward overlap (destination inside the source). Downward overla
 - Reset: asserts without a clock, releases in step with each domain's clock. Length at least 8 clk_aon ticks for **every** cause, however short the `por_n` pulse is. Causes POR, WDT, LOST, SW are kept in the always-on part. **clk_aon must run, otherwise the chip stays in reset.**
 - Shortest legal `por_n` pulse: set by the flip-flop reset width of the final library. The external supervisor must respect it.
 - Brown-out: there is **no** on-chip detector. An external supervisor must pull `por_n` low.
-- Sleep: clk_core stops when PMU.SLEEP_EN is set, the CPU waits in WFI and bus, DMA and MBIST are idle. Any enabled CPU interrupt or PMU.WAKE_MASK source restarts it. SRAM keeps its contents because power stays on. There is no power gating.
+- Sleep: clk_core stops when PMU.SLEEP_EN is set, the CPU waits in WFI and bus, DMA and MBIST are idle. An interrupt that is pending **and** enabled in `mie` restarts it, which is exactly the condition that ends WFI, or any PMU.WAKE_MASK source. A pending but disabled interrupt neither wakes the clock nor prevents sleep. Software that enables nothing and masks nothing sleeps until the watchdog or a reset. SRAM keeps its contents because power stays on. There is no power gating.
 
 Clock crossings: single bits through `tech_sync2`; the watchdog settings as a frozen bundle with a request/acknowledge bit; reset causes change only while the reader is in reset; JTAG start as a 4-phase request.
 

@@ -98,7 +98,8 @@ module bus_interconnect #(parameter TMO = 64, parameter NS = 14)(
       if (fin) begin
         st <= DONE; s_stb <= {NS{1'b0}}; m_ack[own] <= 1'b1; m_err <= (fcause != E_NONE);
         m_rdt <= (fcause == E_NONE) ? rmux : 32'd0;
-        if (fcause == E_TMO) quar <= (quar & ~q_clr) | s_stb;
+        // A new timeout adds one bit. It must not forget releases that happen in the same clock (review finding R2-01).
+        if (fcause == E_TMO) quar <= (quar & ~q_clr & ~(s_ack & ~s_stb)) | s_stb;
         if (fcause != E_NONE && (!e_valid || e_clr)) begin
           e_valid <= 1'b1; e_adr <= s_adr; e_mst <= own; e_we <= s_we; e_cause <= fcause;
         end
