@@ -9,10 +9,12 @@ create_clock -name TCK -period 100.0   [need [get_ports tck] tck]
 # The SRAM gets the core clock at its own pins, several ns after the chip pin. Its budgets must refer to THAT clock, in both
 # directions. Before review finding R3-06 they referred to the chip pin: reads looked better than they are by the whole
 # clock-tree delay, writes looked worse, and layout filled the read paths with useless hold buffers.
+# -combinational: only the path clk pin -> gates -> SRAM pin is the clock. Without it the tool also counts the way through the
+# enable flip-flop of the clock switch, which no clock edge takes, and is about 1.5 ns wrong.
 set ref_group {REF}; set alt_group {ALT}
 foreach b {0 1 2 3} { set cp [need [get_ports ram${b}_clk] ram${b}_clk]
-  create_generated_clock -name RREF$b -source [get_ports clk_ref] -master_clock [get_clocks REF] -divide_by 1 $cp
-  create_generated_clock -add -name RALT$b -source [get_ports clk_alt] -master_clock [get_clocks ALT] -divide_by 1 $cp
+  create_generated_clock -name RREF$b -source [get_ports clk_ref] -master_clock [get_clocks REF] -combinational $cp
+  create_generated_clock -add -name RALT$b -source [get_ports clk_alt] -master_clock [get_clocks ALT] -combinational $cp
   lappend ref_group RREF$b; lappend alt_group RALT$b }
 # After the glitch-free mux only one of REF and ALT is alive. Both propagate, each is timed alone.
 set_clock_groups -name async -asynchronous -group $ref_group -group $alt_group -group {AON} -group {TCK}

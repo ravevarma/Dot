@@ -1,6 +1,6 @@
 --- corrected/functional.sdc
 +++ faulty/functional.sdc
-@@ -45,5 +45,6 @@
+@@ -47,5 +47,6 @@
    foreach c {RREF RALT} {
      set_input_delay  -add_delay -max [expr 0.45*$PERIOD] -clock $c$b $rq; set_input_delay  -add_delay -min 0.5 -clock $c$b $rq
      set_output_delay -add_delay -max [expr 0.10*$PERIOD] -clock $c$b $rin; set_output_delay -add_delay -min -0.3 -clock $c$b $rin } }

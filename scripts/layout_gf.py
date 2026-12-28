@@ -93,20 +93,10 @@ step("extraction and post-route timing", f"""
 define_process_corner -ext_model_index 0 X
 extract_parasitics -ext_model_file {R % 'wst'}
 write_spef {B}/{N}_wst.spef
-read_spef -corner ss {B}/{N}_wst.spef
 extract_parasitics -ext_model_file {R % 'bst'}
 write_spef {B}/{N}_bst.spef
-read_spef -corner ff {B}/{N}_bst.spef
-report_worst_slack -max
-report_tns -max
-report_worst_slack -min
-report_tns -min
-report_checks -path_delay max -format full_clock_expanded
-report_checks -path_delay min -format full_clock_expanded
-report_check_types -max_slew -max_cap -min_pulse_width -violators
-report_clock_skew
-report_power -corner ss
-report_power -corner ff
-report_design_area
-check_setup -verbose""")
-print("LAYOUT FLOW FINISHED")
+""")
+print("LAYOUT FLOW FINISHED", flush=True)
+# Timing is read in a NEW process. In this one the tool still holds its placement estimates and silently ignores the extracted
+# wires (review finding R3-07: that is how our first layout seemed to meet 50 MHz).
+os.execv(sys.executable, [sys.executable, "scripts/postroute_sta.py", N, PER])

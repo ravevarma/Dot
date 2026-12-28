@@ -14,8 +14,8 @@ Approval owner for every row: **[APPLICANT to name a human]**. An automated run 
 | G09 | Rebuild from export | identical, all pass | PASS | `reports/release_rebuild.log` | - |
 | G10 | Functional coverage bins | all hit or justified | NOT RUN | - | build the model |
 | G11 | Netlist equivalence proof | equal | NOT RUN | firmware on gates passes | run LEC |
-| G12 | Public GF180 layout study | 50 MHz, clean routing | OUT OF DATE: passed for commit 13bb997 | `reports/gf180_layout.txt` | repeat for the current RTL; does not count for SCL |
-| G20 | Independent review | two rounds in a row without a confirmed bug | round 1: 2 bugs, round 2: 5 bugs, all fixed | `REVIEW.md` | round 3 |
+| G12 | Public GF180 layout study | 50 MHz, clean routing | **FAIL**: routing clean, setup -3.75 ns at 50 MHz, about 41 MHz possible | `reports/gf180_layout.txt` | close 3.75 ns; does not count for SCL |
+| G20 | Independent review | two rounds in a row without a confirmed bug | 0 of 2. Round 1: 2, round 2: 5, round 3 (self-review): 7, all fixed except the 50 MHz gap | `REVIEW.md` | round 4 by ChatGPT |
 | G13 | Gate simulation with delays | pass | NOT RUN | - | after final layout |
 | G14 | FPGA on a board | runs | NOT RUN | - | choose board, write clock cells |
 | G15 | Scan, ATPG | coverage target | NOT RUN | hooks only | needs cells |
@@ -34,4 +34,4 @@ Approval owner for every row: **[APPLICANT to name a human]**. An automated run 
 | Physical verification | BLOCKED |
 | Manufacturing release | **HOLD** |
 
-Highest defensible level: a verified RTL candidate with a public-library layout study. Not tapeout-ready.
+Highest defensible level: an RTL candidate under review, with a public-library layout study that misses its speed target. Not tapeout-ready.

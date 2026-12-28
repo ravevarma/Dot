@@ -1,7 +1,7 @@
 # Review round 3, on commit a386169
 
 **Who:** Claude, the author of the design. This is a self-review, so it does NOT count as an independent round. ChatGPT must verify it.
-**Result:** 6 defects, each shown by a test that fails on a386169 and passes after the fix. Manufacturing stays on HOLD.
+**Result:** 7 defects: 4 in the RTL, 1 in the boot ROM, 1 in the constraints, 1 in the layout flow. Each was shown failing before the fix and passing after it. **The withdrawn 50 MHz claim (R3-07) is the most important line on this page.** Manufacturing stays on HOLD.
 
 | ID | Severity | Defect | Test | Fix |
 |---|---|---|---|---|
@@ -11,8 +11,11 @@
 | R3-04 | low | Writing one half of the timer in the clock where the low half wraps changed the other half too: time could be 2^32 ticks wrong | `tb_R3_04`, proof `fv_timer` | a write replaces the whole tick |
 | R3-05 | low | ROM self-test service at 0x10 kept the caller's interrupts and trap handler, which live in the SRAM it erases: the chip hung without a result | `tb_R3_05` | ROM switches both off first |
 | R3-06 | high for sign-off | Timing constraints tied the SRAM pins to the clock at the chip pin. The clock reaches the registers about 8.5 ns later. Read slack was overstated by that delay, writes were understated, and 1,030 useless hold buffers were added | `scripts/sdc_check.py` | SRAM budgets use clocks defined at the SRAM clock pins |
+| R3-07 | high for sign-off | The layout flow printed "post-route" timing, but OpenROAD kept its placement estimates and silently ignored the extracted wires | read the saved layout in a new process: `make postroute-sta` | timing is read in a new process, and a missed limit now fails the run |
 
-**R3-06 also corrects an earlier claim of ours:** the SRAM part of the old layout result (setup +0.24, hold +0.14 ns, commit 13bb997) was measured with the wrong reference and must not be quoted.
+**R3-06 and R3-07 withdraw an earlier claim of ours.** The first layout (13bb997) was reported as +0.24 ns at 50 MHz. Read correctly it is **-3.60 ns**.
+The new layout is **-3.75 ns at 20 ns**. Setup and hold pass at 24 ns (about 41 MHz), with 80 small slew or capacitance violations still open. So 50 MHz is NOT met in the GF180 study.
+That layout was placed and routed with the first version of the R3-06 fix. The final version (`-combinational`) was used to read its timing.
 
 ## Run it
     bash tb/review/run_round3.sh .                    # fixed design: everything passes
@@ -38,4 +41,5 @@
 1. Are the six fixes right, and did they break anything? Especially `jtag_tap.v` (start, arm) and `pmu` (wake by test).
 2. The new constraints: is anything hidden by `set_false_path -hold` on the synchronised inputs or by the generated clocks?
 3. The new benches themselves. Three of my bench errors were found on the way (repeated seeds, an I2C model that repeated a byte, a checker that could not fail).
-4. CPU: this round did not re-examine `dot180_cpu.v`.
+4. The 50 MHz gap: placement uses wire values about 30 % below the extracted worst case, so it stops optimising too early.
+5. CPU: this round did not re-examine `dot180_cpu.v`.

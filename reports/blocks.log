@@ -148,3 +148,4 @@ PASS clock unit: 400 switches, 200 cold and 120 warm resets, no short pulse, rec
 PASS bus seed 1: 12000 random accesses, 5234 accepted, 6522 refused, 244 timeout or quarantine, longest wait 83 clocks
 PASS reset and watchdog timing: 1235 checks
 PASS counters: 300000 clocks compared, 2352 wraps, 34480 counter reads, 46104 retire pulses
+PASS scan hooks: 2000 random states, both clocks follow clk_ref, all 7 resets follow por_n

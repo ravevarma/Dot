@@ -27,7 +27,7 @@ for b in range(4):
     if not arr: print(sec[f"clk{b}"]); sys.exit("FAIL no clock arrival")
     net = lambda k: [float(x) for x in re.findall(r"^\s+(-?[\d.]+)\s+-?[\d.]+\s+clock network delay", sec[k], re.M)]
     lat, cap = net(f"ram{b}")[0], net(f"wr{b}")[-1]
-    ok = arr[0] - 0.05 <= lat <= 1.05 * arr[0] and 0.95 * arr[0] <= cap <= arr[0] + 0.05; bad |= not ok    # a small error is allowed only on the safe side
+    tol = 0.05 + 0.002 * arr[0]; ok = abs(lat - arr[0]) <= tol and abs(cap - arr[0]) <= tol; bad |= not ok
     print(f"{'ok  ' if ok else 'BAD '} SRAM bank {b}: clock arrives after {arr[0]:.2f} ns, constraints assume {lat:.2f} for reads and {cap:.2f} for writes")
 x = sec["bundle"]; cnt = re.search(r"HOLD (\d+)", x); launch = re.search(r"([\d.]+)\s+([\d.]+) \^ \S+/CLK", x); end = re.search(r"([\d.]+)\s+data arrival time", x)
 if not (cnt and int(cnt[1]) == 17 and launch and end): print(x); sys.exit("FAIL bundle not found")

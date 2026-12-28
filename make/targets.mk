@@ -33,7 +33,9 @@ synth: ; bash scripts/synth_gf.sh $(B)/gf/soc $(R)
 gatesim: ; bash scripts/gates.sh $(B)/gf/soc.v
 sta: ; python3 scripts/sta.py $(B)/gf/soc.v 20 ss_125C_4v50
 sdc-check: ; python3 scripts/sdc_check.py | tee reports/sdc_check.log
-gf-layout: ; python3 scripts/layout_gf.py soc 1350 20
+GFP?=20
+gf-layout: ; python3 scripts/layout_gf.py soc 1350 $(GFP)
+postroute-sta: ; python3 scripts/postroute_sta.py soc $(GFP)
 smoke: doctor generate firmware lint blocks sim ; @echo "PASS smoke"
 # ---- sign-off targets. They need licensed SCL data. Missing data = failure, never a silent skip.
 equiv dft floorplan place cts route extract power drc lvs antenna: ; @bash scripts/need_scl.sh $@
@@ -41,4 +43,4 @@ package-check: ; python3 scripts/package.py check
 archives: ; python3 scripts/package.py build
 release: smoke cdc ; @bash scripts/need_scl.sh release
 clean: ; rm -rf $(B)
-.PHONY: sdc-check review generate firmware doctor lint sim blocks special isa regression formal cdc rdc mutants synth gatesim sta gf-layout smoke equiv dft floorplan place cts route extract power drc lvs antenna package-check archives release clean
+.PHONY: postroute-sta sdc-check review generate firmware doctor lint sim blocks special isa regression formal cdc rdc mutants synth gatesim sta gf-layout smoke equiv dft floorplan place cts route extract power drc lvs antenna package-check archives release clean
