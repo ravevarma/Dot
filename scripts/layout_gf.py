@@ -9,7 +9,9 @@ def step(title, tcl):
     for l in filter(None, map(str.strip, tcl.splitlines())):
         d.evalTclString("set ok %s/.ok; file delete $ok; if {[catch {%s} m]} {puts \"ERROR: $m\"} else {close [open $ok w]}; flush stdout" % (B, l))
         if not os.path.exists(B + "/.ok"): sys.exit("stopped at: " + l)
-STAGE2 = os.environ.get("LAYOUT_STAGE") == "2"      # the clock-tree tool accepts one clock per pin, so the SRAM pin clocks come back in a fresh process
+STAGE = os.environ.get("LAYOUT_STAGE", "1"); STAGE2 = STAGE != "1"
+SOURCE = {"1": "", "2": f"{B}/{N}_tree.odb", "3": f"{B}/{N}_route0.odb"}[STAGE]
+# stage 2:      # the clock-tree tool accepts one clock per pin, so the SRAM pin clocks come back in a fresh process
 step("load", f"""
 set_thread_count 2
 define_corners ss ff
@@ -17,7 +19,7 @@ define_corners ss ff
 read_lef {G}/lef/gf180mcu_5LM_1TM_9K_9t_sc.lef
 """)+f"""read_liberty -corner ss {B}/ss_125C_4v50.lib
 read_liberty -corner ff {B}/ff_n40C_5v50.lib
-"""+(f"read_db {B}/{N}_tree.odb" if STAGE2 else f"""read_verilog {B}/{N}.v
+"""+(f"read_db {SOURCE}" if STAGE2 else f"""read_verilog {B}/{N}.v
 link_design soc_core""")+f"""
 set ::PERIOD {PER}
 source constraints/functional.sdc
@@ -26,8 +28,7 @@ set_layer_rc -layer Metal2 -resistance 2.25636E-01 -capacitance 1.35357E-04
 set_layer_rc -layer Metal3 -resistance 2.25636E-01 -capacitance 1.46141E-04
 set_layer_rc -layer Metal4 -resistance 2.25637E-01 -capacitance 1.50688E-04
 set_layer_rc -layer Metal5 -resistance 5.85545E-02 -capacitance 1.55595E-04
-set_wire_rc -signal -layer Metal3
-set_wire_rc -clock -layer Metal4""")
+source scripts/gf_wires.tcl""")
 if not STAGE2:
   um = lambda v: round(v * tech.getDB().getTech().getDbUnitsPerMicron()); fp = d.getFloorplan(); E = 12
   fp.initFloorplan(odb.Rect(0,0,um(SIDE),um(SIDE)), odb.Rect(um(E),um(E),um(SIDE-E),um(SIDE-E)), fp.findSite("GF018hv5v_green_sc9"))
@@ -44,9 +45,9 @@ pdngen""")
   step("placement and buffering", f"""
 set_routing_layers -signal Metal2-Metal5 -clock Metal3-Metal5
 set_global_routing_layer_adjustment Metal2-Metal5 0.25
-global_placement -density 0.62
+global_placement -density 0.62 -timing_driven
 estimate_parasitics -placement
-repair_design -slew_margin 15 -cap_margin 15
+repair_design -slew_margin 25 -cap_margin 25
 repair_tie_fanout {C}tieh/Z
 repair_tie_fanout {C}tiel/ZN
 detailed_placement""")
@@ -56,7 +57,8 @@ delete_generated_clock [get_clocks {{RREF* RALT*}}]
 clock_tree_synthesis -root_buf {C}clkbuf_16 -buf_list {{{C}clkbuf_4 {C}clkbuf_8 {C}clkbuf_16}} -sink_clustering_enable
 write_db {B}/{N}_tree.odb""")
   sys.stdout.flush(); os.environ["LAYOUT_STAGE"] = "2"; os.execv(sys.executable, [sys.executable, *sys.argv])
-step("timing repair with the full constraints", f"""
+if STAGE == "2":
+  step("timing repair with the full constraints", f"""
 set_routing_layers -signal Metal2-Metal5 -clock Metal3-Metal5
 set_global_routing_layer_adjustment Metal2-Metal5 0.25
 set_propagated_clock [all_clocks]
@@ -64,30 +66,51 @@ estimate_parasitics -placement
 repair_clock_nets
 detailed_placement
 estimate_parasitics -placement
-repair_timing -setup
-repair_timing -hold -hold_margin 0.12
+repair_design -slew_margin 25 -cap_margin 25
+repair_timing -setup -setup_margin 0.8 -repair_tns 100
+repair_timing -hold -hold_margin 0.20 -setup_margin 0.5
 detailed_placement
 check_placement -verbose
 write_db {B}/{N}_cts.odb""")
-step("after clock tree, estimated wires", """
+  step("after clock tree, estimated wires", """
 report_worst_slack -max
 report_tns -max
 report_worst_slack -min
+report_check_types -max_slew -max_cap -violators
+report_checks -path_delay max -fields {slew cap}
 report_design_area""")
-step("routing", f"""
+  if os.environ.get("STOP_BEFORE_ROUTE"): sys.exit(0)
+  step("routing", f"""
 pin_access
 global_route -guide_file {B}/{N}.guide -allow_congestion -congestion_iterations 50
 repair_antennas {C}antenna -iterations 5
 detailed_route -output_drc {B}/{N}_route_drc.rpt -verbose 1 -droute_end_iter 40
-write_db {B}/{N}_route0.odb
-repair_antennas {C}antenna -iterations 5
-check_antennas
+write_db {B}/{N}_route0.odb""")
+  sys.stdout.flush(); os.environ["LAYOUT_STAGE"] = "3"; os.execv(sys.executable, [sys.executable, *sys.argv])
+# Repairing antennas after routing adds diodes and REMOVES the wires of those nets. They must be routed again, every time.
+# (R4-04: our round 3 layout ended with one net that had no wire at all, while the log still said 0 routing violations.)
+def tcl(e): d.evalTclString("set ::__f [open %s/.val w]; puts $::__f %s; close $::__f" % (B, e)); return open(B + "/.val").read().strip()
+def open_nets(): return [n.getName() for n in d.getBlock().getNets() if n.getSigType() not in ("POWER", "GROUND") and len(n.getITerms()) + len(n.getBTerms()) > 1 and any(i.isOutputSignal() for i in n.getITerms()) + any(x.getIoType() == "INPUT" for x in n.getBTerms()) and not n.getWire()]
+for turn in range(1, 7):
+    step(f"antenna repair and rerouting, turn {turn}", f"""
+set_routing_layers -signal Metal2-Metal5 -clock Metal3-Metal5
+set ::ant [check_antennas]""")
+    if tcl("$::ant") == "0" and not open_nets(): break
+    step("reroute", f"""
+repair_antennas {C}antenna -iterations 1
+detailed_route -output_drc {B}/{N}_route_drc.rpt -verbose 1 -droute_end_iter 40""")
+step("finish", f"""
+set ::ant [check_antennas]
+set ::drc [detailed_route_num_drvs]
+check_placement -verbose
 filler_placement {{{C}fill_64 {C}fill_32 {C}fill_16 {C}fill_8 {C}fill_4 {C}fill_2 {C}fill_1}}
 global_connect
-puts "ROUTE_DRC [detailed_route_num_drvs]"
 write_db {B}/{N}_final.odb
 write_def {B}/{N}_final.def
 write_verilog {B}/{N}_final.v""")
+drc = len(re.findall("violation type", open(f"{B}/{N}_route_drc.rpt").read())); op = open_nets(); an = tcl("$::ant")
+print(f"ROUTE_DRC {drc}  ANTENNA {an}  OPEN_NETS {len(op)} {op[:5]}", flush=True)
+if drc or op or an != "0": sys.exit("FAIL the routed layout has rule, antenna or connection errors")
 R = G + "/openROAD/rcx/gf180mcu_1p5m_1tm_9k_sp_smim_OPTB_%s.rules"
 step("extraction and post-route timing", f"""
 define_process_corner -ext_model_index 0 X

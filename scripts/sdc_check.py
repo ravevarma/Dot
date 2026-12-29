@@ -20,7 +20,7 @@ if os.environ.get("SDC_CHILD"):
 open("build/gf/nogroup.sdc", "w").write("".join(l for l in open(S) if not l.startswith("set_clock_groups"))); out = ""
 for mode, f in (("ram", S), ("bundle", "build/gf/nogroup.sdc")):
     r = subprocess.run([sys.executable, __file__, S, N], env={**os.environ, "SDC_CHILD": mode, "SDC_FILE": f}, capture_output=True, text=True); o = r.stdout + r.stderr; out += o
-    if "STAERR" in o or "@@end" not in o: print(o[-1500:]); sys.exit("FAIL sdc_check could not run")
+    if r.returncode or "STAERR" in o or "@@end" not in o: print(o[-1500:]); sys.exit("FAIL sdc_check could not run")
 sec = dict(re.findall(r"@@(\w+)\n(.*?)(?=@@)", out, re.S)); bad = 0
 for b in range(4):
     arr = [float(x) for x in re.findall(r"([\d.]+) \^ u_crg\.u_icore\.u_icg/Q", sec[f"clk{b}"])]      # the core clock gate drives the SRAM clock pins directly

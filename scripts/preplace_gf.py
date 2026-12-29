@@ -21,12 +21,7 @@ link_design soc_core
 set ::PERIOD {PER}
 source constraints/functional.sdc
 set_dont_use {{{C}*_1 {C}dly* {C}lat* {C}fillcap*}}
-set_layer_rc -layer Metal2 -resistance 2.25636E-01 -capacitance 1.35357E-04
-set_layer_rc -layer Metal3 -resistance 2.25636E-01 -capacitance 1.46141E-04
-set_layer_rc -layer Metal4 -resistance 2.25637E-01 -capacitance 1.50688E-04
-set_layer_rc -layer Metal5 -resistance 5.85545E-02 -capacitance 1.55595E-04
-set_wire_rc -signal -layer Metal3
-set_wire_rc -clock -layer Metal4""")
+source scripts/gf_wires.tcl""")
 um = lambda v: round(v * tech.getDB().getTech().getDbUnitsPerMicron()); fp = d.getFloorplan(); E = 12
 fp.initFloorplan(odb.Rect(0,0,um(SIDE),um(SIDE)), odb.Rect(um(E),um(E),um(SIDE-E),um(SIDE-E)), fp.findSite("GF018hv5v_green_sc9"))
 T = tech.getDB().getTech()

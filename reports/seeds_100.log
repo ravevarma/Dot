@@ -1,7 +1,7 @@
 PASS seed 1 checks 172 clocks 3005018 ref 21.69 alt 48.19 aon 1375 ns
 PASS seed 2 checks 172 clocks 3006075 ref 21.08 alt 45.47 aon 1064 ns
-PASS seed 4 checks 172 clocks 3003698 ref 22.86 alt 40.03 aon 1057 ns
 PASS seed 3 checks 172 clocks 3009299 ref 20.47 alt 42.75 aon 1368 ns
+PASS seed 4 checks 172 clocks 3003698 ref 22.86 alt 40.03 aon 1057 ns
 PASS seed 5 checks 172 clocks 3007233 ref 22.25 alt 37.31 aon 1361 ns
 PASS seed 6 checks 172 clocks 3004133 ref 21.65 alt 34.59 aon 1050 ns
 PASS seed 7 checks 172 clocks 3010263 ref 21.04 alt 31.87 aon 1354 ns
@@ -34,10 +34,10 @@ PASS seed 33 checks 172 clocks 3004631 ref 20.23 alt 38.45 aon 1235 ns
 PASS seed 34 checks 172 clocks 2997390 ref 22.62 alt 35.73 aon 838 ns
 PASS seed 35 checks 172 clocks 3002342 ref 22.02 alt 33.01 aon 838 ns
 PASS seed 36 checks 172 clocks 3001456 ref 21.41 alt 30.29 aon 917 ns
-PASS seed 38 checks 172 clocks 3007003 ref 20.19 alt 24.85 aon 824 ns
 PASS seed 37 checks 172 clocks 3011408 ref 20.80 alt 27.57 aon 1221 ns
-PASS seed 40 checks 172 clocks 3001538 ref 21.98 alt 49.41 aon 903 ns
+PASS seed 38 checks 172 clocks 3007003 ref 20.19 alt 24.85 aon 824 ns
 PASS seed 39 checks 172 clocks 3000513 ref 22.58 alt 22.13 aon 824 ns
+PASS seed 40 checks 172 clocks 3001538 ref 21.98 alt 49.41 aon 903 ns
 PASS seed 41 checks 172 clocks 3009141 ref 21.37 alt 46.69 aon 1207 ns
 PASS seed 42 checks 172 clocks 3000478 ref 20.76 alt 43.97 aon 810 ns
 PASS seed 43 checks 172 clocks 3000548 ref 20.15 alt 41.25 aon 810 ns
@@ -48,8 +48,8 @@ PASS seed 47 checks 172 clocks 3009946 ref 20.72 alt 30.37 aon 1496 ns
 PASS seed 48 checks 172 clocks 3004155 ref 20.11 alt 27.65 aon 875 ns
 PASS seed 49 checks 172 clocks 3006333 ref 22.50 alt 24.93 aon 1023 ns
 PASS seed 50 checks 172 clocks 3009084 ref 21.89 alt 22.21 aon 1482 ns
-PASS seed 52 checks 172 clocks 3000586 ref 20.68 alt 46.77 aon 861 ns
 PASS seed 51 checks 172 clocks 3011359 ref 21.29 alt 49.49 aon 1326 ns
+PASS seed 52 checks 172 clocks 3000586 ref 20.68 alt 46.77 aon 861 ns
 PASS seed 53 checks 172 clocks 3005599 ref 20.07 alt 44.05 aon 1009 ns
 PASS seed 54 checks 172 clocks 3012655 ref 22.46 alt 41.33 aon 1468 ns
 PASS seed 55 checks 172 clocks 3004909 ref 21.86 alt 38.61 aon 1312 ns
@@ -76,13 +76,13 @@ PASS seed 75 checks 172 clocks 3003205 ref 21.70 alt 31.50 aon 1060 ns
 PASS seed 76 checks 172 clocks 3004938 ref 21.09 alt 28.78 aon 973 ns
 PASS seed 77 checks 172 clocks 3003215 ref 20.48 alt 26.06 aon 973 ns
 PASS seed 78 checks 172 clocks 2998398 ref 22.87 alt 23.34 aon 966 ns
-PASS seed 79 checks 172 clocks 3000741 ref 22.26 alt 20.62 aon 966 ns
 PASS seed 80 checks 172 clocks 3008516 ref 21.66 alt 47.90 aon 1435 ns
+PASS seed 79 checks 172 clocks 3000741 ref 22.26 alt 20.62 aon 966 ns
 PASS seed 81 checks 172 clocks 3004933 ref 21.05 alt 45.18 aon 883 ns
 PASS seed 82 checks 172 clocks 3012241 ref 20.44 alt 42.46 aon 1428 ns
 PASS seed 83 checks 172 clocks 3001934 ref 22.83 alt 39.74 aon 876 ns
-PASS seed 85 checks 172 clocks 3012320 ref 21.61 alt 34.30 aon 1489 ns
 PASS seed 84 checks 172 clocks 3006856 ref 22.22 alt 37.02 aon 945 ns
+PASS seed 85 checks 172 clocks 3012320 ref 21.61 alt 34.30 aon 1489 ns
 PASS seed 86 checks 172 clocks 3006472 ref 21.01 alt 31.58 aon 938 ns
 PASS seed 87 checks 172 clocks 3008756 ref 20.40 alt 28.86 aon 1482 ns
 PASS seed 88 checks 172 clocks 3010502 ref 22.79 alt 26.14 aon 1407 ns
