@@ -15,7 +15,7 @@ Approval owner for every row: **[APPLICANT to name a human]**. An automated run 
 | G10 | Functional coverage bins | all hit or justified | NOT RUN | - | build the model |
 | G11 | Netlist equivalence proof | equal | PARTIAL: routed gates equal synthesised gates (SAT). RTL against gates NOT RUN | `reports/gf_equiv.log` | run LEC from the RTL |
 | G12 | Public GF180 layout study | 50 MHz, clean routing | PASS as a study: setup +2.05 ns, hold +0.19 ns, 0 electrical, routing, antenna or open-net errors | `reports/gf180_layout.txt` | does not count for SCL; no independent DRC or LVS |
-| G20 | Independent review | two rounds in a row without a confirmed bug | 0 of 2. Round 1: 2, round 2: 5, round 3 (self-review): 7, round 4: 3 plus 1, all fixed | `REVIEW.md` | round 5 by ChatGPT |
+| G20 | Independent review | two rounds in a row without a confirmed bug | 0 of 2. Round 1: 2, round 2: 5, round 3 (self-review): 7, round 4: 3 plus 1, round 5: 2, all fixed | `REVIEW.md` | round 6 by ChatGPT |
 | G13 | Gate simulation with delays | pass | NOT RUN | - | after final layout |
 | G14 | FPGA on a board | runs | NOT RUN | - | choose board, write clock cells |
 | G15 | Scan, ATPG | coverage target | NOT RUN | hooks only | needs cells |
