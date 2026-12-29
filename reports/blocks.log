@@ -2,7 +2,7 @@ mkdir -p build reports; python3 scripts/generate.py
 generated 72 registers in 12 blocks
 riscv64-unknown-elf-gcc -march=rv32im_zicsr_zifencei -mabi=ilp32 -mstrict-align -Os -ffreestanding -fno-builtin -nostdlib -Wall -Wextra -Ifw -T fw/rom.ld -Wl,-Map=build/rom.map -o build/rom.elf fw/rom_start.S fw/rom.c
 riscv64-unknown-elf-objcopy -O binary build/rom.elf build/rom.bin; python3 scripts/fwtool.py rom build/rom.bin rtl/gen/boot_rom.v build/rom.hex
-ROM words used: 240
+ROM words used: 244
 riscv64-unknown-elf-gcc -march=rv32im_zicsr_zifencei -mabi=ilp32 -mstrict-align -Os -ffreestanding -fno-builtin -nostdlib -Wall -Wextra -Ifw -T fw/app.ld -Wl,-Map=build/app.map -o build/app.elf fw/app_start.S fw/app.c -lgcc
 fw/app.c: In function 'test_time':
 fw/app.c:87:5: warning: this 'while' clause does not guard... [-Wmisleading-indentation]
@@ -25,7 +25,7 @@ cc1: note: source object is likely at address zero
 /usr/lib/gcc/riscv64-unknown-elf/13.2.0/../../../riscv64-unknown-elf/bin/ld: warning: build/app.elf has a LOAD segment with RWX permissions
 riscv64-unknown-elf-objcopy -O binary build/app.elf build/app.bin; riscv64-unknown-elf-size build/rom.elf build/app.elf
    text	   data	    bss	    dec	    hex	filename
-    960	      0	      0	    960	    3c0	build/rom.elf
+    976	      0	      0	    976	    3d0	build/rom.elf
    6884	      0	    804	   7688	   1e08	build/app.elf
 riscv64-unknown-elf-gcc -march=rv32im_zicsr_zifencei -mabi=ilp32 -mstrict-align -Os -ffreestanding -fno-builtin -nostdlib -Wall -Wextra -Ifw -T fw/app.ld -o build/app_regs.elf fw/app_start.S fw/app_regs.c -lgcc
 /usr/lib/gcc/riscv64-unknown-elf/13.2.0/../../../riscv64-unknown-elf/bin/ld: warning: build/app_regs.elf has a LOAD segment with RWX permissions
@@ -33,7 +33,7 @@ riscv64-unknown-elf-objcopy -O binary build/app_regs.elf build/app_regs.bin
 riscv64-unknown-elf-gcc -march=rv32im_zicsr_zifencei -mabi=ilp32 -mstrict-align -Os -ffreestanding -fno-builtin -nostdlib -Wall -Wextra -Ifw -T fw/app.ld -o build/app_bench.elf fw/app_start.S fw/app_bench.c -lgcc
 /usr/lib/gcc/riscv64-unknown-elf/13.2.0/../../../riscv64-unknown-elf/bin/ld: warning: build/app_bench.elf has a LOAD segment with RWX permissions
 riscv64-unknown-elf-objcopy -O binary build/app_bench.elf build/app_bench.bin
-for f in tb/review/R*.sv; do iverilog -g2012 -s tb_review -o build/review $f rtl/*.v rtl/gen/*.v; vvp -n build/review | tee build/review.res; ! grep -qE 'expected|FATAL' build/review.res; echo "PASS reviewer test $f"; done; bash tb/review/run_round2.sh . | tee build/round2.res; echo "PASS reviewer tests of round 2"
+for f in tb/review/R*.sv; do iverilog -g2012 -s tb_review -o build/review $f rtl/*.v rtl/gen/*.v; vvp -n build/review | tee build/review.res; ! grep -qE 'expected|FATAL' build/review.res; echo "PASS reviewer test $f"; done; bash tb/review/run_round2.sh . | tee build/round2.res; echo "PASS reviewer tests of round 2"; bash tb/review/run_round3.sh . | tee build/round3.res; echo "PASS tests of round 3"; python3 tb/review/r4_checker.py
 POR at 25001
 rst_n high sampled 34531 AON elapsed          10 aon_rst_n 1
 run at tick          48 cnt   100
@@ -42,7 +42,7 @@ expired after         100
 reset after         101
 tb/review/R1.sv:28: $finish called at 148500000 (1ps)
 PASS reviewer test tb/review/R1.sv
-f48f5e3bedbee152ed4de90b390aeff9eaecc596
+82f36fac5f0138a478342d4bbcea58f04798ad27
 === R2_01 control +early ===
 quarantine=0001 expected 0001
 PASS SRAM retry
@@ -87,9 +87,114 @@ ticks=7 decode model=0000000100000000 expected=00000001 x2=00000001
 PASS counter sample
 /home/claude/dot/tb/review/tb_R2_05.sv:25: $finish called at 12100000 (1ps)
 PASS reviewer tests of round 2
-for t in periph jtag cdc bus reset counters; do iverilog -g2012 -s tb_$t -o build/$t tb/tb_$t.sv rtl/*.v rtl/gen/*.v; vvp -n build/$t +seed=1 | grep -aE "PASS|FAIL|CHECKER" | tee build/$t.res; grep -q ^PASS build/$t.res; done
+=== R3-01 control +awake ===
+after the second start: STATUS sleep=0 fail=0 done=0 busy=1
+PASS self-test ran and found the broken cell
+/home/claude/dot/tb/review/tb_R3_01.sv:23: $finish called at 7902300000 (1ps)
+=== R3-01 trigger ===
+after the second start: STATUS sleep=0 fail=0 done=0 busy=1
+PASS self-test ran and found the broken cell
+/home/claude/dot/tb/review/tb_R3_01.sv:23: $finish called at 7902300000 (1ps)
+=== R3-02 control +tckruns ===
+PASS one command, one self-test
+/home/claude/dot/tb/review/tb_R3_02.sv:24: $finish called at 41920000 (1ps)
+=== R3-02 trigger ===
+PASS one command, one self-test
+/home/claude/dot/tb/review/tb_R3_02.sv:24: $finish called at 41920000 (1ps)
+=== R3-03 control +div=16 ===
+DIV 16, sender bit time -1.0 %: 0 of 400 bytes wrong
+DIV 16, sender bit time -0.5 %: 0 of 400 bytes wrong
+DIV 16, sender bit time +0.0 %: 0 of 400 bytes wrong
+DIV 16, sender bit time +0.5 %: 0 of 400 bytes wrong
+DIV 16, sender bit time +1.0 %: 0 of 400 bytes wrong
+PASS uart receive at DIV 16
+/home/claude/dot/tb/review/tb_R3_03.sv:13: $finish called at 7724922000 (1ps)
+=== R3-03 trigger ===
+DIV 4, sender bit time -1.0 %: 0 of 400 bytes wrong
+DIV 4, sender bit time -0.5 %: 0 of 400 bytes wrong
+DIV 4, sender bit time +0.0 %: 0 of 400 bytes wrong
+DIV 4, sender bit time +0.5 %: 0 of 400 bytes wrong
+DIV 4, sender bit time +1.0 %: 0 of 400 bytes wrong
+PASS uart receive at DIV 4
+/home/claude/dot/tb/review/tb_R3_03.sv:13: $finish called at 2444902000 (1ps)
+=== R3-04 control +early ===
+write HI=5 near the wrap: time 00000005fffffff8
+write LO=7 near the wrap: time 0000000000000007
+PASS timer write wins
+/home/claude/dot/tb/review/tb_R3_04.sv:11: $finish called at 560000 (1ps)
+=== R3-04 trigger ===
+write HI=5 near the wrap: time 00000005ffffffff
+write LO=7 near the wrap: time 0000000000000007
+PASS timer write wins
+/home/claude/dot/tb/review/tb_R3_04.sv:11: $finish called at 840000 (1ps)
+=== R3-05 control +nointerrupt ===
+self-test started by the ROM service
+SCRATCH0=600d0000 mcause=00000000 pc=00000098
+PASS ROM service
+/home/claude/dot/tb/review/tb_R3_05.sv:15: $finish called at 7913740000 (1ps)
+=== R3-05 trigger ===
+self-test started by the ROM service
+SCRATCH0=600d0000 mcause=00000000 pc=00000098
+PASS ROM service
+/home/claude/dot/tb/review/tb_R3_05.sv:15: $finish called at 7913740000 (1ps)
+PASS tests of round 3
+OK  clean -> PASS routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  setup -> FAIL routed layout with extracted wires: setup -3.750 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  aborted -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  port -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  cell -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  rounded -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  hold -> FAIL routed layout with extracted wires: setup +0.250 ns, hold -0.004 ns, slew 0, capacitance 0, fanout 0, pul
+OK  stopped half way, exit 0 -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance ?, fanout ?, pul
+OK  no end marker -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  text after the end -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  empty output -> FAIL routed layout with extracted wires: setup ?, hold ?, slew ?, capacitance ?, fanout ?, pulse ? violations
+OK  killed by signal -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  old style text only -> FAIL routed layout with extracted wires: setup ?, hold ?, slew ?, capacitance ?, fanout ?, pulse ? violations
+OK  tool error text -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  value twice -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew ?, capacitance 0, fanout 0, pul
+OK  not a number -> FAIL routed layout with extracted wires: setup ?, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pulse 0 vio
+OK  no paths at all -> FAIL routed layout with extracted wires: setup ?, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pulse 0 vio
+OK  tool pointer instead of a count -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  0.4 ps of missed setup -> FAIL routed layout with extracted wires: setup -0.000 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  exactly zero slack -> PASS routed layout with extracted wires: setup +0.000 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  setup_wns missing -> FAIL routed layout with extracted wires: setup ?, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pulse 0 vio
+OK  setup_tns missing -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  hold_wns missing -> FAIL routed layout with extracted wires: setup +0.250 ns, hold ?, slew 0, capacitance 0, fanout 0, pulse 0 vio
+OK  hold_tns missing -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  setup_ends missing -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  hold_ends missing -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  slew missing -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew ?, capacitance 0, fanout 0, pul
+OK  cap missing -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance ?, fanout 0, pul
+OK  fanout missing -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout ?, pul
+OK  pulse missing -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  pulse_seen missing -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  unwired missing -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  partial missing -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  endpoints missing -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  slew = 1 -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 1, capacitance 0, fanout 0, pul
+OK  cap = 1 -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 1, fanout 0, pul
+OK  fanout = 1 -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 1, pul
+OK  pulse = 1 -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  unwired = 1 -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  partial = 1 -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  setup_ends = 1 -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  hold_ends = 1 -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  pulse check never ran -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+OK  almost empty design -> FAIL routed layout with extracted wires: setup +0.250 ns, hold +0.140 ns, slew 0, capacitance 0, fanout 0, pul
+PASS timing verdict: 44 of 44 cases judged correctly
+for t in periph jtag tap i2c scan cdc bus reset counters; do iverilog -g2012 -s tb_$t -o build/$t tb/tb_$t.sv tb/models.sv rtl/*.v rtl/gen/*.v; vvp -n build/$t +seed=1 | grep -aE "PASS|FAIL|CHECKER" | tee build/$t.res; grep -q ^PASS build/$t.res; done
 PASS peripherals: 1345 checks
 PASS JTAG: IDCODE, bypass, key, interlock, MBIST clean and with a stuck cell found at word 1123
+PASS TAP: 20172 data shifts, 1814 ID reads, 201 self-test starts, none unwanted
+PASS I2C: 1482 commands, 522 START, 360 STOP, all ordered by software
+tb/tb_scan.sv:9: vvp.tgt sorry: procedural continuous assignments are not yet fully supported. The RHS of this assignment will only be evaluated once, at the time the assignment statement is executed.
+tb/tb_scan.sv:9: vvp.tgt sorry: procedural continuous assignments are not yet fully supported. The RHS of this assignment will only be evaluated once, at the time the assignment statement is executed.
+tb/tb_scan.sv:9: vvp.tgt sorry: procedural continuous assignments are not yet fully supported. The RHS of this assignment will only be evaluated once, at the time the assignment statement is executed.
+tb/tb_scan.sv:9: vvp.tgt sorry: procedural continuous assignments are not yet fully supported. The RHS of this assignment will only be evaluated once, at the time the assignment statement is executed.
+tb/tb_scan.sv:9: vvp.tgt sorry: procedural continuous assignments are not yet fully supported. The RHS of this assignment will only be evaluated once, at the time the assignment statement is executed.
+tb/tb_scan.sv:9: vvp.tgt sorry: procedural continuous assignments are not yet fully supported. The RHS of this assignment will only be evaluated once, at the time the assignment statement is executed.
+PASS scan hooks: 2000 random states, both clocks follow clk_ref, all 7 resets follow por_n
 PASS handshake: 2115 words over 40 clock ratios
 PASS clock unit: 400 switches, 200 cold and 120 warm resets, no short pulse, recovery from a dead clock
 PASS bus seed 1: 12000 random accesses, 5234 accepted, 6522 refused, 244 timeout or quarantine, longest wait 83 clocks

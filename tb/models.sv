@@ -17,7 +17,7 @@ module i2c_target(inout wire scl, inout wire sda);   // answers 0x50 (register f
   reg [7:0] mem [0:255]; reg [7:0] sh, ptr; integer n; integer w; reg active, rd, first, isaddr; initial begin n = 0; active = 0; rd = 0; ptr = 0; first = 0; isaddr = 0; sh = 0; end
   always @(negedge sda) if (scl === 1'b1) begin active = 1; isaddr = 1; n = 0; rd = 0; sd = 0; end           // START
   always @(posedge sda) if (scl === 1'b1) begin active = 0; sd = 0; end                                     // STOP
-  always @(posedge scl) if (active) begin if (n < 8) sh = {sh[6:0], sda}; else if (rd && sda !== 1'b0) active = 0; n = n + 1; end
+  always @(posedge scl) if (active) begin if (n < 8) sh = {sh[6:0], sda}; else if (rd && sda !== 1'b0) active = 0; else if (rd && !isaddr) ptr = ptr + 1; n = n + 1; end
   always @(negedge scl) if (active) begin #20;
     if (n == 8 && !(rd && !isaddr)) begin
       if (isaddr) begin

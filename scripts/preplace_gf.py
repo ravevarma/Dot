@@ -20,13 +20,8 @@ read_verilog {B}/{N}.v
 link_design soc_core
 set ::PERIOD {PER}
 source constraints/functional.sdc
-set_dont_use {{{C}*_1 {C}dly* {C}lat* {C}fillcap*}}
-set_layer_rc -layer Metal2 -resistance 2.25636E-01 -capacitance 1.35357E-04
-set_layer_rc -layer Metal3 -resistance 2.25636E-01 -capacitance 1.46141E-04
-set_layer_rc -layer Metal4 -resistance 2.25637E-01 -capacitance 1.50688E-04
-set_layer_rc -layer Metal5 -resistance 5.85545E-02 -capacitance 1.55595E-04
-set_wire_rc -signal -layer Metal3
-set_wire_rc -clock -layer Metal4""")
+set_dont_use {{{C}*_1 {C}dly* {C}lat* {C}fillcap* {C}aoi221_2 {C}aoi211_2 {C}aoi21_4 {C}xor3_2}}
+source scripts/gf_wires.tcl""")
 um = lambda v: round(v * tech.getDB().getTech().getDbUnitsPerMicron()); fp = d.getFloorplan(); E = 12
 fp.initFloorplan(odb.Rect(0,0,um(SIDE),um(SIDE)), odb.Rect(um(E),um(E),um(SIDE-E),um(SIDE-E)), fp.findSite("GF018hv5v_green_sc9"))
 T = tech.getDB().getTech()
@@ -34,10 +29,10 @@ for i in range(1, 6):
     l = T.findLayer(f"Metal{i}"); fp.makeTracks(l, l.getOffsetX(), l.getPitchX(), l.getOffsetY(), l.getPitchY())
 step("pins, taps, power grid", f"""
 place_pins -hor_layers Metal3 -ver_layers Metal4
-tapcell -distance 100 -tapcell_master {C}filltie -endcap_master {C}endcap
+tapcell -distance 24 -tapcell_master {C}filltie -endcap_master {C}endcap
 source {G}/openROAD/pdn/global_connect.tcl
 global_connect
-source {G}/openROAD/pdn/pdn_grid_strategy_9t_6M.cfg
+source scripts/gf_pdn.tcl
 pdngen""")
 step("placement and buffering", f"""
 set_routing_layers -signal Metal2-Metal5 -clock Metal3-Metal5

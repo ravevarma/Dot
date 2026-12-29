@@ -39,7 +39,13 @@ After two rounds in a row without a confirmed design bug, more talking adds litt
 |---|---|---|---|---|---|
 | 1 | ChatGPT | 13bb997 | 2 | 2 (R1-01, R1-02) | 0 |
 | 2 | ChatGPT | b478463 | 5 | 5 (R2-01 to R2-05) | 0 |
-| 3 | open | newest `main` after the round 2 fixes are merged | - | - | - |
+| 3 | Claude (author, **not independent**) | a386169 | 7 | 7 (R3-01 to R3-07), see `tb/review/ROUND3.md` | - |
+| 4 | ChatGPT | 82f36fa | 3 | 3 (R4-01 to R4-03), plus R4-04 found while fixing, see `tb/review/ROUND4.md` | 0 |
+| 5 | ChatGPT | 93e8d05 | 2 | 2 (R5-01, R5-02), plus R5-03 to R5-05 found while fixing, see `tb/review/ROUND5.md` | 0 |
+| 5b | Claude, finishing R5-05, not an independent round | 6cf3a14 | 0 new in the design | R5-05 closed, see `tb/review/ROUND5B.md` | 0 |
+| 6 | open, ChatGPT | newest commit of pull request #8 | - | - | - |
+
+Rounds in a row without a confirmed bug: **0 of 2**. Only independent rounds count.
 
 Reviewer tests that confirmed a bug are kept unchanged in `tb/review/` and run in every `make blocks`.
 Also mentioned in round 1: software can clear a quarantine bit while the late answer is still on its way. That is written in the specification, section 4, as software's risk, so it is not counted as a finding. A trigger that causes harm **without** software clearing the bit would be.

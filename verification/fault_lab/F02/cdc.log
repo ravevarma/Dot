@@ -1,7 +1,7 @@
-domains: {'BAD': 267, 'AON': 20, 'REF': 7, 'ALT': 4, 'TCK': 14}
-info: {'scan muxes seen in functional mode': 264, 'waived bundle bits': 17, 'synchronised': 35, 'flip-flop groups with synchronised reset': 238, 'reset synchroniser stages': 7}
+domains: {'BAD': 270, 'AON': 20, 'REF': 7, 'ALT': 4, 'TCK': 14}
+info: {'scan muxes seen in functional mode': 267, 'waived bundle bits': 17, 'synchronised': 35, 'flip-flop groups with synchronised reset': 241, 'reset synchroniser stages': 7}
 crossings: {'AON->BAD': 7, 'ALT->BAD': 1, 'ALT->REF': 1, 'BAD->AON': 3, 'REF->BAD': 1, 'REF->ALT': 2, 'BAD->REF': 1, 'PIN->BAD': 13, 'BAD->TCK': 5, 'TCK->BAD': 1}
 VIOLATION CLOCK_STRUCTURE clock net u_crg.clk_sel[0] is made by ordinary logic ($mux) in $flatten\u_crg.$ternary$build/fault_lab/F02/src/crg_cdc_unit.v:37$187
-CDC/RDC/clock/latch structure: FAIL {'CLOCK_STRUCTURE': 267}
+CDC/RDC/clock/latch structure: FAIL {'CLOCK_STRUCTURE': 270}
 Warning: Replacing memory \p with list of registers. See build/fault_lab/F02/src/dot4.v:16
 Warning: Yosys has only limited support for tri-state logic at the moment. (build/fault_lab/F02/src/soc_top.v:5)

@@ -69,7 +69,7 @@ wrap-around, and upward overlap (destination inside the source). Downward overla
 - Brown-out: there is **no** on-chip detector. An external supervisor must pull `por_n` low.
 - Sleep: clk_core stops when PMU.SLEEP_EN is set, the CPU waits in WFI and bus, DMA and MBIST are idle. An interrupt that is pending **and** enabled in `mie` restarts it, which is exactly the condition that ends WFI, or any PMU.WAKE_MASK source. A pending but disabled interrupt neither wakes the clock nor prevents sleep. Software that enables nothing and masks nothing sleeps until the watchdog or a reset. SRAM keeps its contents because power stays on. There is no power gating.
 
-Clock crossings: single bits through `tech_sync2`; the watchdog settings as a frozen bundle with a request/acknowledge bit; reset causes change only while the reader is in reset; JTAG start as a 4-phase request.
+Clock crossings: single bits through `tech_sync2`; the watchdog settings as a frozen bundle with a request/acknowledge bit; reset causes change only while the reader is in reset; JTAG start as a 4-phase request, held until the core clock has ticked.
 
 **Watchdog rule for firmware:** counted from the clk_aon edge that starts or restarts the count, the warning comes at edge LOAD/2 (rounded down), the timeout at edge LOAD, the reset one edge later. LOAD 0 acts as 1, LOAD 0 or 1 gives no warning. The crossing into clk_aon adds 2 to 4 ticks before the count starts. In the self-test the handler finishes 620 clocks after the warning (measured) and the main program needs several hundred more, so with 50 MHz and a 1 MHz clk_aon use LOAD ≥ 100. Our own test broke this rule at 60 and was reset (bug D07).
 
@@ -79,12 +79,13 @@ Clock crossings: single bits through `tech_sync2`; the watchdog settings as a fr
 3. Else load image A from SPI flash address 0 (`A`), if damaged image B at 0x10000 (`B`), if both are damaged print `E`, set SCRATCH0 = 0xBADB0071 and stop.
 
 Image: `DOT1`, length, two 32-bit sums, code. Length is checked before SRAM is written. The sums find accidents, **not attackers. There is no secure boot.**
+ROM service: a machine-mode jump to `0x10` runs the memory self-test and never returns. The ROM first switches off interrupts and the caller's trap handler. A running watchdog is not stopped.
 
 ## 8. Test features
 | Feature | State |
 |---|---|
 | JTAG TAP | 4-bit IR: IDCODE 0x1 (`0x1D180001`, manufacturer field 0 = none assigned), BYPASS 0xF, STATUS 0x8, MBIST 0x9 |
-| MBIST | March C− with two backgrounds, all 32 KB. Needs a key, and through JTAG also the `test_en` pin. **Erases SRAM.** 393,216 clocks = 7.9 ms at 50 MHz (calculated) |
+| MBIST | March C− with two backgrounds, all 32 KB. Needs a key, and through JTAG also the `test_en` pin. **Erases SRAM.** A JTAG start wakes a sleeping core clock. After a reset an old, unfinished request is acknowledged but not run. Writes whole words only, so byte-write strobes are not tested. 393,216 clocks = 7.9 ms at 50 MHz (calculated) |
 | Scan | only RTL hooks: `scan_mode` selects clk_ref, opens clock gates and gives resets to the pin. **No scan chains are inserted** |
 | Boundary scan, CPU debug | none |
 
@@ -101,8 +102,8 @@ Image: `DOT1`, length, two 32-bit sums, code. Length is checked before SRAM is w
 | Item | Value | Kind |
 |---|---|---|
 | Logic without SRAM, public GF180MCU 9-track 5 V cells | 0.81 mm², 22,336 cells, 3,750 flip-flops | synthesis |
-| same after routing | 0.88 mm² of cells in a 1.35 × 1.35 mm block | layout study |
-| Speed of that layout at 20 ns (commit 13bb997, not repeated since) | setup +0.24 ns (slow corner), hold +0.14 ns (fast corner), extracted wires | layout study, SRAM timing is an assumed budget |
+| same after routing (round 5 layout) | 0.89 mm² of cells in a 1.35 × 1.35 mm block | layout study |
+| Speed of that layout, extracted wires | 50 MHz met: setup +1.77 ns, hold +0.20 ns, no electrical violations. 18 ns fails by 0.23 ns. Public foundry rule deck: 0 violations | public GF180 layout study, SRAM timing is an assumed budget, **not SCL** |
 | 75 and 100 MHz, before clock tree | miss by 1.1 and 4.5 ns | placement estimate |
 | 32 KB SRAM | **unknown**, no macro available | open |
 | SCL area, speed, power | **unknown**, no kit available | open |

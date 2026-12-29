@@ -1,9 +1,9 @@
 --- corrected/functional.sdc
 +++ faulty/functional.sdc
-@@ -34,5 +34,6 @@
- set rin [need [get_ports {ram0_cen_n ram1_cen_n ram2_cen_n ram3_cen_n ram0_wen_n* ram1_wen_n* ram2_wen_n* ram3_wen_n* ram0_a* ram1_a* ram2_a* ram3_a* ram0_d* ram1_d* ram2_d* ram3_d*}] sram_in]
- set_output_delay -max [expr 0.10*$PERIOD] -clock REF $rin
- set_output_delay -min -0.3 -clock REF $rin
+@@ -47,5 +47,6 @@
+   foreach c {RREF RALT} {
+     set_input_delay  -add_delay -max [expr 0.45*$PERIOD] -clock $c$b $rq; set_input_delay  -add_delay -min 0.5 -clock $c$b $rq
+     set_output_delay -add_delay -max [expr 0.10*$PERIOD] -clock $c$b $rin; set_output_delay -add_delay -min -0.3 -clock $c$b $rin } }
 +set_false_path -from [get_clocks REF] -to [get_clocks REF]
  set_load 0.05 [all_outputs]
  set_input_transition 0.5 [all_inputs -no_clocks]

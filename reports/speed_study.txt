@@ -1,3 +1,4 @@
+NOTE after round 4: these are estimates before the clock tree with wires that were 44 % too light. Use reports/gf180_layout.txt instead.
 period 20: worst slack max 0.38 tns max 0.00 
 period 13.33: worst slack max -1.12 tns max -62.19 
 period 10: worst slack max -4.46 tns max -8679.38 

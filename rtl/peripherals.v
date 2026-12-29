@@ -31,7 +31,7 @@ module uart(input wire clk, input wire rst_n, input wire sel, input wire we, inp
       rpush <= 0;
       if (sel && we && a == 12'h018) begin if (d[0]) over <= 0; if (d[1]) frame <= 0; end
       if (rs) idle_seen <= 1;                                // a line stuck low is one framing error, not many
-      if (rn == 0) begin if (!rs && idle_seen) begin rn <= 4'd10; rc <= {1'b0, dv[15:1]}; end end
+      if (rn == 0) begin if (!rs && idle_seen) begin rn <= 4'd10; rc <= {1'b0, dv[15:1]} - 16'd1; end end   // minus the synchroniser delay: the middle of the bit also at DIV 4 (R3-03)
       else if (rc != 0) rc <= rc - 16'd1;
       else begin
         rc <= dv - 16'd1; rn <= rn - 4'd1;
@@ -155,11 +155,15 @@ endmodule
 
 module timer(input wire clk, input wire rst_n, input wire sel, input wire we, input wire [11:0] a, input wire [31:0] d, output reg [31:0] q, output reg irq, output reg [63:0] now);
   reg [63:0] cmp; reg [15:0] pre, pc; reg en;
-  always @(posedge clk or negedge rst_n) if (!rst_n) begin now <= 0; cmp <= ~64'd0; pre <= 16'd49; pc <= 0; en <= 1; irq <= 0; end
+  // lo_full = "the low half is all ones", stored one clock ahead, so the high half never waits for a 64-bit carry.
+  reg lo_full; wire w_now = sel && we && (a == 12'h000 || a == 12'h004); wire tick = en && (pc >= pre);
+  always @(posedge clk or negedge rst_n) if (!rst_n) begin now <= 0; cmp <= ~64'd0; pre <= 16'd49; pc <= 0; en <= 1; irq <= 0; lo_full <= 0; end
     else begin
       irq <= (now >= cmp);
-      if (en) begin if (pc >= pre) begin pc <= 0; now <= now + 64'd1; end else pc <= pc + 16'd1; end
-      if (sel && we) case (a) 12'h000: now[31:0] <= d; 12'h004: now[63:32] <= d; 12'h008: cmp[31:0] <= d; 12'h00C: cmp[63:32] <= d; 12'h010: pre <= d[15:0]; 12'h014: en <= d[0]; default: ; endcase
+      // A write to either half replaces the whole tick of that clock, else the carry would change the other half (R3-04).
+      if (en) pc <= tick ? 16'd0 : pc + 16'd1;
+      if (tick && !w_now) begin now[31:0] <= now[31:0] + 32'd1; lo_full <= (now[31:0] == 32'hFFFF_FFFE); if (lo_full) now[63:32] <= now[63:32] + 32'd1; end
+      if (sel && we) case (a) 12'h000: begin now[31:0] <= d; lo_full <= &d; end 12'h004: now[63:32] <= d; 12'h008: cmp[31:0] <= d; 12'h00C: cmp[63:32] <= d; 12'h010: pre <= d[15:0]; 12'h014: en <= d[0]; default: ; endcase
     end
   always @* case (a) 12'h000: q = now[31:0]; 12'h004: q = now[63:32]; 12'h008: q = cmp[31:0]; 12'h00C: q = cmp[63:32]; 12'h010: q = {16'b0, pre}; 12'h014: q = {31'b0, en}; default: q = 32'd0; endcase
 endmodule
@@ -195,9 +199,9 @@ endmodule
 
 // The CPU clock stops only when: allowed, CPU in WFI, no bus or DMA or self-test activity, nothing to wake for.
 module pmu(input wire clk, input wire rst_n, input wire sel, input wire we, input wire [11:0] a, input wire [31:0] d, output reg [31:0] q,
-  input wire wfi, input wire quiet, input wire cpu_irq, input wire [8:1] pend, output reg core_en);
+  input wire wfi, input wire quiet, input wire cpu_irq, input wire test_go, input wire [8:1] pend, output reg core_en);
   reg slp; reg [8:1] mask, wsrc; reg wirq; reg [15:0] cnt;
-  wire wake = cpu_irq | (|(pend & mask));
+  wire wake = cpu_irq | (|(pend & mask)) | test_go;          // a JTAG self-test also needs the core clock (R3-01)
   always @(posedge clk or negedge rst_n) if (!rst_n) begin slp <= 0; mask <= 0; wsrc <= 0; wirq <= 0; cnt <= 0; core_en <= 1'b1; end
     else begin
       if (sel && we) case (a) 12'h000: slp <= d[0]; 12'h004: mask <= d[8:1]; 12'h008: begin wsrc <= wsrc & ~d[8:1]; if (d[0]) wirq <= 0; end default: ; endcase

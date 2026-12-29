@@ -1,0 +1,4 @@
+mask file sha256 c4a98e9e6c1bb1be828d026e10fd643c39d81c45a37aaa8447baec94993138ea  (file that was checked; rebuilt files differ in the time stamp, KLayout LayoutDiff finds no difference in the shapes)
+6 device sections made conditional
+  skipped: section EFUSE, no shapes on plfuse efuse_mk; section 10V LDNMOS, no shapes on mvsd mvpsd ldmos_xtor; section 10V LDPMOS, no shapes on mvsd mvpsd ldmos_xtor; section YMTP_MK, no shapes on ymtp_mk; section 5V SRAM, no shapes on sramcore; section 3.3V SRAM, no shapes on sramcore
+PASS foundry rule deck: 564 rules, 0 violations

@@ -1,0 +1,6 @@
+ok   SRAM bank 0: clock arrives after 52.20 ns, constraints assume 52.20 for reads and 52.17 for writes
+ok   SRAM bank 1: clock arrives after 52.20 ns, constraints assume 52.20 for reads and 52.17 for writes
+ok   SRAM bank 2: clock arrives after 52.20 ns, constraints assume 52.20 for reads and 52.17 for writes
+ok   SRAM bank 3: clock arrives after 52.20 ns, constraints assume 52.20 for reads and 52.17 for writes
+ok   watchdog bundle: 17 wires, slowest needs 1.8 ns, allowed 500 ns (one clk_aon period)
+PASS SRAM pins are timed at the SRAM

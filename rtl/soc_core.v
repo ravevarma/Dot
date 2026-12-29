@@ -30,7 +30,7 @@ module soc_core(input wire clk_ref, input wire clk_alt, input wire clk_aon, inpu
   dot4_port u_dot(.clk(clk), .rst_n(rst_n), .sel(sel[0]), .we(swe), .a(a), .d(sdat), .q(q[0]), .bad(bad[0]));
   crg_cdc_unit u_crg(.clk_ref(clk_ref), .clk_alt(clk_alt), .clk_aon(clk_aon), .por_n(por_n), .scan_mode(scan_mode), .clk_free(clk), .clk_core(clkc), .rst_n(rst_n), .rst_por_n_aon(aon_rst_unused), .core_en(core_en),
     .crg_sel(sel[1]), .crg_we(swe), .crg_a(a), .wdata(sdat), .crg_q(q[1]), .wdt_sel(sel[9]), .wdt_we(swe), .wdt_a(a), .wdt_q(q[9]), .wdt_err(bad[9]), .wdt_warn(warn));
-  pmu u_pmu(.clk(clk), .rst_n(rst_n), .sel(sel[2]), .we(swe), .a(a), .d(sdat), .q(q[2]), .wfi(c_wfi), .quiet(~(bus_busy | dact | bbusy | bgo_d | bgo_j)), .cpu_irq(c_irq), .pend(pend), .core_en(core_en));
+  pmu u_pmu(.clk(clk), .rst_n(rst_n), .sel(sel[2]), .we(swe), .a(a), .d(sdat), .q(q[2]), .wfi(c_wfi), .quiet(~(bus_busy | dact | bbusy | bgo_d | bgo_j)), .cpu_irq(c_irq), .test_go(bgo_j), .pend(pend), .core_en(core_en));
   intc u_intc(.clk(clk), .rst_n(rst_n), .sel(sel[3]), .we(swe), .a(a), .d(sdat), .q(q[3]), .src({bdone, warn, idma, igp, ii2c, ispi, itx, irx}), .pend(pend), .irq(irq_e));
   uart u_uart(.clk(clk), .rst_n(rst_n), .sel(sel[4]), .we(swe), .a(a), .d(sdat), .q(q[4]), .bad(bad[4]), .irq_rx(irx), .irq_tx(itx), .tx(uart_tx), .rx(uart_rx));
   spi u_spi(.clk(clk), .rst_n(rst_n), .sel(sel[5]), .we(swe), .a(a), .d(sdat), .q(q[5]), .bad(bad[5]), .irq(ispi), .sck(spi_sck), .cs_n(spi_cs_n), .mosi(spi_mosi), .miso(spi_miso));
@@ -43,7 +43,7 @@ module soc_core(input wire clk_ref, input wire clk_alt, input wire clk_aon, inpu
   diag u_diag(.clk(clk), .rst_n(rst_n), .sel(sel[11]), .we(swe), .a(a), .d(sdat), .q(q[11]), .bad(bad[11]), .e_adr(e_adr), .e_valid(e_valid), .e_mst(e_mst), .e_we(e_we), .e_cause(e_cause), .e_clr(e_clr), .quar(quar), .q_clr(q_clr),
     .bist_go(bgo_d), .bist_busy(bbusy), .bist_done(bdone), .bist_fail(bfail), .bist_a(bfa), .test_en_s(ten));
   reg slp_q; always @(posedge clk or negedge rst_n) if (!rst_n) slp_q <= 1'b0; else slp_q <= ~core_en;
-  jtag_tap u_tap(.tck(tck), .por_n(por_n), .scan_mode(scan_mode), .tms(tms), .tdi(tdi), .tdo(tdo), .tdo_oe(tdo_oe), .clk(clk), .rst_n(rst_n), .test_en_s(ten),
+  jtag_tap u_tap(.tck(tck), .por_n(por_n), .scan_mode(scan_mode), .tms(tms), .tdi(tdi), .tdo(tdo), .tdo_oe(tdo_oe), .clk(clk), .rst_n(rst_n), .test_en_s(ten), .core_on(core_en),
     .status({slp_q, 1'b0, bfail, bdone, bbusy}), .bist_start(bgo_j));
 endmodule
 `default_nettype wire
