@@ -34,7 +34,7 @@ read_liberty -corner ff {B}/ff_n40C_5v50.lib
 link_design soc_core""")+f"""
 set ::PERIOD {PER}
 source constraints/functional.sdc
-set_dont_use {{{C}*_1 {C}dly* {C}lat* {C}fillcap*}}
+set_dont_use {{{C}*_1 {C}dly* {C}lat* {C}fillcap* {C}aoi221_2 {C}aoi211_2 {C}aoi21_4 {C}xor3_2}}
 set_layer_rc -layer Metal2 -resistance 2.25636E-01 -capacitance 1.35357E-04
 set_layer_rc -layer Metal3 -resistance 2.25636E-01 -capacitance 1.46141E-04
 set_layer_rc -layer Metal4 -resistance 2.25637E-01 -capacitance 1.50688E-04
@@ -120,6 +120,15 @@ set ::ant [check_antennas]""")
 repair_antennas {C}antenna -iterations 1
 detailed_route -output_drc {B}/{N}_route_drc.rpt -verbose 1 -droute_end_iter 40""")
 os.path.exists(f"{B}/{N}_layout.json") and os.remove(f"{B}/{N}_layout.json")
+# Taps that no transistor needs break the foundry's rules DF.13 and DF.14 (3,063 messages in round 5). The filler takes their place.
+step("count the well taps", f"""
+set ::taps 0
+foreach i [[ord::get_db_block] getInsts] {{ if {{[string match "*__filltie" [[$i getMaster] getName]]}} {{ incr ::taps }} }}""")
+if tcl("$::taps") != "0":
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import idle_taps
+    gone = idle_taps.idle(d.getBlock(), G)
+    for i in [x for x in d.getBlock().getInsts() if x.getName() in gone]: odb.dbInst.destroy(i)
+else: print("IDLE_TAPS none: the layout has no tap cells", flush=True)
 step("finish", f"""
 set ::ant [check_antennas]
 check_placement -verbose

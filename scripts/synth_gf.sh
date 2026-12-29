@@ -13,6 +13,17 @@ module tech_sync2(input clk, input rst_n, input d, output q); wire m; ${P}dffrnq
 EOV
 F=$(echo "$F" | grep -v tech_sram)
 printf 'set_driving_cell ${P}buf_4\nset_load 0.03 [all_outputs]\n' > build/abc.constr; sed -i "s/\${P}/$P/" build/abc.constr
+# Four cell types have metal pins on which the router's landings break the foundry rules CO.6a or V1.3c (R5-05). Logic mapping does not get to see them.
+BAN="aoi221_2 aoi211_2 aoi21_4 xor3_2"
+python3 - $L build/gf/abc.lib $BAN <<'PY'
+import re, sys
+s = open(sys.argv[1]).read(); n = 0
+for c in sys.argv[3:]:
+    m = re.search(r'cell\s*\(\s*"?gf180mcu_fd_sc_mcu9t5v0__%s"?\s*\)\s*\{' % c, s); i, d = m.end(), 1
+    while d: d += {"{": 1, "}": -1}.get(s[i], 0); i += 1
+    s = s[:m.start()] + s[i:]; n += 1
+open(sys.argv[2], "w").write(s)
+PY
 cat > $O.ys <<EOY
 read_liberty -lib $L
 read_verilog $(echo $F | tr '\n' ' ') build/tech_gf.v
@@ -26,7 +37,7 @@ $(for b in 0 1 2 3; do for q in clk cen_n wen_n a d q; do echo "rename \\u_sram.
 cd ..
 synth -top soc_core -run fine:check
 dfflibmap -liberty $L
-abc -liberty $L -D 14000 -constr build/abc.constr -script scripts/speed.abc
+abc -liberty build/gf/abc.lib -D 14000 -constr build/abc.constr -script scripts/speed.abc
 setundef -zero
 hilomap -hicell ${P}tieh Z -locell ${P}tiel ZN
 clean
@@ -39,4 +50,5 @@ write_verilog -noattr -noexpr -nohex -nodec $O.v
 EOY
 sed -i '/^rename -hide/d' $O.ys; yosys -q $O.ys > $O.log 2>&1 || { tail -5 $O.log; exit 1; }
 if grep -qE '\$_|\$dff|\$dlatch' $O.v; then echo "FAIL unmapped cells"; exit 1; fi
+for c in $BAN; do ! grep -q "${P}$c " $O.v || { echo "FAIL $c is still used"; exit 1; }; done
 grep -E "Number of cells|Chip area" $O.stat.txt | tail -2; echo "flip-flops: $(grep -oE 's?dff[a-z]*q_[124] +[0-9]+' $O.stat.txt | awk '{s+=$2} END{print s}')  latch cells: $(grep -oE '__lat[a-z]*_[0-9] +[0-9]+' $O.stat.txt | awk '{s+=$2} END{print s+0}')"

@@ -25,8 +25,8 @@ Everything below ran on 28 December 2026 with open tools on the files in this pa
 | Unbounded proofs | `make formal` | 4 of 4, each also refutes a planted false claim | `reports/formal.log` |
 | Deliberate faults | `make mutants` | 6 of 6 caught by every intended checker, clean control passes | `reports/mutants.csv`, fault lab |
 | Firmware on mapped gates, and again on the gates of the routed layout (GF180, no delays) | `make gatesim` | PASS, PASS | `reports/gates.log`, `gates_final.log` |
-| Place and route study, public GF180, 50 MHz: timing | `make gf-layout` | PASS: setup +2.066 ns, hold +0.196 ns, 0 electrical, router, antenna or open-net errors | `reports/gf180_layout.txt` |
-| The same layout: foundry rule deck | `make gf-drc` | **FAIL**: 10 small metal 1 violations open, 3,063 tap messages to be judged | `reports/foundry_drc.log` |
+| Place and route study, public GF180, 50 MHz: timing | `make gf-layout` | PASS: setup +1.771 ns, hold +0.195 ns, 0 electrical, router, antenna or open-net errors | `reports/gf180_layout.txt` |
+| The same layout: foundry rule deck | `make gf-drc` | PASS: 564 rules, 0 violations. Six sections skipped (no such devices). Density, connectivity and antenna options NOT RUN | `reports/foundry_drc.log` |
 | The same layout: well taps | `make gf-drc` | PASS | `reports/tap_check.log` |
 | Routed gates against synthesised gates | `make gf-equiv` | PASS, SAT proof | `reports/gf_equiv.log` |
 | Timing verdict itself | `make review` | PASS, 54 cases | `tb/review/r4_checker.py` |
@@ -62,6 +62,9 @@ Three findings by ChatGPT, all confirmed, all in the timing verdict. While fixin
 
 ## Review round 5
 Two findings by ChatGPT, both confirmed, both in checking scripts. The foundry's public rule deck was run for the first time and found real layout defects the router cannot see. Details: `tb/review/ROUND5.md`.
+
+## Round 5b
+The layout finding of round 5 is closed: the foundry's public rule deck now finds 0 violations. Details: `tb/review/ROUND5B.md`.
 
 ## Not covered
 - Real metastability, analog behaviour, gate delays: simulation cannot show them. No MTBF figure is given because the library data is missing.

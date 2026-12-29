@@ -20,7 +20,7 @@ read_verilog {B}/{N}.v
 link_design soc_core
 set ::PERIOD {PER}
 source constraints/functional.sdc
-set_dont_use {{{C}*_1 {C}dly* {C}lat* {C}fillcap*}}
+set_dont_use {{{C}*_1 {C}dly* {C}lat* {C}fillcap* {C}aoi221_2 {C}aoi211_2 {C}aoi21_4 {C}xor3_2}}
 source scripts/gf_wires.tcl""")
 um = lambda v: round(v * tech.getDB().getTech().getDbUnitsPerMicron()); fp = d.getFloorplan(); E = 12
 fp.initFloorplan(odb.Rect(0,0,um(SIDE),um(SIDE)), odb.Rect(um(E),um(E),um(SIDE-E),um(SIDE-E)), fp.findSite("GF018hv5v_green_sc9"))

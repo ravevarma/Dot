@@ -13,7 +13,7 @@ class Design:
     def getNets(self): return []
     def evalTclString(self,s):
         Path("build/gf/.ok").touch()
-        if "set ::__f" in s: Path("build/gf/.val").write_text(os.environ["DRVS"] if "$::drc" in s else os.environ.get("ANT","0"))
+        if "set ::__f" in s: Path("build/gf/.val").write_text(os.environ["DRVS"] if "$::drc" in s else os.environ.get("ANT","0") if "$::ant" in s else "0")
 '''
 h = hashlib.sha256(b"layout").hexdigest(); V = "violation type: Short\n"
 # name, native count known to this process, report text or None, evidence file or None, antenna, must finish

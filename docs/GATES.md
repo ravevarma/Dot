@@ -14,8 +14,8 @@ Approval owner for every row: **[APPLICANT to name a human]**. An automated run 
 | G09 | Rebuild from export | identical, all pass | PASS | `reports/release_rebuild.log` | - |
 | G10 | Functional coverage bins | all hit or justified | NOT RUN | - | build the model |
 | G11 | Netlist equivalence proof | equal | PARTIAL: routed gates equal synthesised gates (SAT). RTL against gates NOT RUN | `reports/gf_equiv.log` | run LEC from the RTL |
-| G12 | Public GF180 layout study | 50 MHz, clean rules | **FAIL, close:** setup +2.07 ns, hold +0.20 ns, router clean, but the foundry rule deck still finds 10 small metal violations and 3,063 tap messages to be judged | `reports/gf180_layout.txt`, `reports/foundry_drc.log` | exclude four cells, route again; LVS and density not run |
-| G20 | Independent review | two rounds in a row without a confirmed bug | 0 of 2. Round 1: 2, round 2: 5, round 3 (self-review): 7, round 4: 3 plus 1, round 5: 2 plus 3, one open (R5-05) | `REVIEW.md` | round 6 by ChatGPT |
+| G12 | Public GF180 layout study | 50 MHz, clean rules | PASS as a study: setup +1.77 ns, hold +0.20 ns, router clean, public foundry rule deck 0 violations. NOT RUN: LVS, density, deck connectivity and antenna options | `reports/gf180_layout.txt`, `reports/foundry_drc.log` | exclude four cells, route again; LVS and density not run |
+| G20 | Independent review | two rounds in a row without a confirmed bug | 0 of 2. Round 1: 2, round 2: 5, round 3 (self-review): 7, round 4: 3 plus 1, round 5: 2 plus 3, all fixed | `REVIEW.md` | round 6 by ChatGPT |
 | G13 | Gate simulation with delays | pass | NOT RUN | - | after final layout |
 | G14 | FPGA on a board | runs | NOT RUN | - | choose board, write clock cells |
 | G15 | Scan, ATPG | coverage target | NOT RUN | hooks only | needs cells |
