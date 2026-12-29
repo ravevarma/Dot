@@ -35,7 +35,7 @@ sta: ; python3 scripts/sta.py $(B)/gf/soc.v 20 ss_125C_4v50
 sdc-check: ; python3 scripts/sdc_check.py | tee reports/sdc_check.log
 GFP?=20
 gf-equiv-attack: ; python3 tb/review/r5_equiv_attack.py $(B)/gf/soc.v $(B)/gf/soc_final.v
-gf-drc: ; python3 scripts/stream_gds.py soc 2>/dev/null; bash scripts/signoff_drc.sh soc
+gf-drc: ; python3 scripts/stream_gds.py soc 2>/dev/null; python3 scripts/tap_check.py $(B)/gf/soc.gds; bash scripts/signoff_drc.sh soc
 gf-equiv: ; bash scripts/equiv_gates.sh $(B)/gf/soc.v $(B)/gf/soc_final.v
 gf-layout: ; python3 scripts/layout_gf.py soc 1350 $(GFP)
 postroute-sta: ; python3 scripts/postroute_sta.py soc $(GFP)

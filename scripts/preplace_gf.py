@@ -29,7 +29,7 @@ for i in range(1, 6):
     l = T.findLayer(f"Metal{i}"); fp.makeTracks(l, l.getOffsetX(), l.getPitchX(), l.getOffsetY(), l.getPitchY())
 step("pins, taps, power grid", f"""
 place_pins -hor_layers Metal3 -ver_layers Metal4
-tapcell -distance 13 -tapcell_master {C}filltie -endcap_master {C}endcap
+tapcell -distance 24 -tapcell_master {C}filltie -endcap_master {C}endcap
 source {G}/openROAD/pdn/global_connect.tcl
 global_connect
 source scripts/gf_pdn.tcl

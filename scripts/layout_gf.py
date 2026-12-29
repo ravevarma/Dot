@@ -46,10 +46,11 @@ if not STAGE2:
   T = tech.getDB().getTech()
   for i in range(1, 6):
       l = T.findLayer(f"Metal{i}"); fp.makeTracks(l, l.getOffsetX(), l.getPitchX(), l.getOffsetY(), l.getPitchY())
-  # Taps every 13 um, not the usual 100: the foundry rule DF.13/DF.14 allows 15 um from any 5 V transistor to its well tap (R5-04).
+  # The foundry rule DF.13/DF.14 allows 15 um from any 5 V transistor to its well tap (R5-04), the usual recipe (100) gives 50. Rows that share a
+  # well have their taps 24 um apart, so 12 um sideways is the most. 13 um in one row would leave no gap for the widest clock buffer.
   step("pins, taps, power grid", f"""
 place_pins -hor_layers Metal3 -ver_layers Metal4
-tapcell -distance 13 -tapcell_master {C}filltie -endcap_master {C}endcap
+tapcell -distance 24 -tapcell_master {C}filltie -endcap_master {C}endcap
 source {G}/openROAD/pdn/global_connect.tcl
 global_connect
 source scripts/gf_pdn.tcl
@@ -83,7 +84,8 @@ repair_timing -setup -setup_margin 0.8 -repair_tns 100
 repair_timing -hold -hold_margin 0.20 -setup_margin 0.5
 detailed_placement
 check_placement -verbose
-write_db {B}/{N}_cts.odb""")
+write_db {B}/{N}_cts.odb
+write_def {B}/{N}cts_final.def""")
   step("after clock tree, estimated wires", """
 report_worst_slack -max
 report_tns -max
