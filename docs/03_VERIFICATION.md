@@ -25,9 +25,11 @@ Everything below ran on 28 December 2026 with open tools on the files in this pa
 | Unbounded proofs | `make formal` | 4 of 4, each also refutes a planted false claim | `reports/formal.log` |
 | Deliberate faults | `make mutants` | 6 of 6 caught by every intended checker, clean control passes | `reports/mutants.csv`, fault lab |
 | Firmware on mapped gates, and again on the gates of the routed layout (GF180, no delays) | `make gatesim` | PASS, PASS | `reports/gates.log`, `gates_final.log` |
-| Place and route study, public GF180, 50 MHz | `make gf-layout` | PASS: setup +2.046 ns, hold +0.195 ns, 0 electrical, routing, antenna or open-net errors | `reports/gf180_layout.txt` |
+| Place and route study, public GF180, 50 MHz: timing | `make gf-layout` | PASS: setup +2.066 ns, hold +0.196 ns, 0 electrical, router, antenna or open-net errors | `reports/gf180_layout.txt` |
+| The same layout: foundry rule deck | `make gf-drc` | **FAIL**: 10 small metal 1 violations open, 3,063 tap messages to be judged | `reports/foundry_drc.log` |
+| The same layout: well taps | `make gf-drc` | PASS | `reports/tap_check.log` |
 | Routed gates against synthesised gates | `make gf-equiv` | PASS, SAT proof | `reports/gf_equiv.log` |
-| Timing verdict itself | `make review` | PASS, 44 cases | `tb/review/r4_checker.py` |
+| Timing verdict itself | `make review` | PASS, 54 cases | `tb/review/r4_checker.py` |
 | Everything above except mutants, gates and layout, from the exported archive in an empty folder | see README | PASS, 100 of 100 seeds | `reports/release_rebuild.log` |
 
 ## Deliberate faults
@@ -57,6 +59,9 @@ Seven defects, listed in `tb/review/ROUND3.md`. The worst was in our own evidenc
 
 ## Review round 4
 Three findings by ChatGPT, all confirmed, all in the timing verdict. While fixing them we found that the round 3 layout had one open net. Details and the way the speed was recovered: `tb/review/ROUND4.md`.
+
+## Review round 5
+Two findings by ChatGPT, both confirmed, both in checking scripts. The foundry's public rule deck was run for the first time and found real layout defects the router cannot see. Details: `tb/review/ROUND5.md`.
 
 ## Not covered
 - Real metastability, analog behaviour, gate delays: simulation cannot show them. No MTBF figure is given because the library data is missing.

@@ -1,6 +1,6 @@
 ID,Requirement,Status,Evidence
 P1-1,"One RV32IMC core with standard traps preferred",PARTLY: RV32IM without C,docs/01 section 2; DECISIONS 2
-P1-2,"50 MHz target, 75 and 100 MHz evaluated",STUDY ONLY: 50 MHz met after routing with extracted wires in public GF180 (round 4 layout); 75 and 100 not met,reports/gf180_layout.txt; reports/speed_study.txt
+P1-2,"50 MHz target, 75 and 100 MHz evaluated",STUDY ONLY: 50 MHz met after routing with extracted wires in public GF180 (round 5 layout); 75 and 100 not met,reports/gf180_layout.txt; reports/speed_study.txt
 P1-3,"Block diagram, ASCII and editable",PASS,docs/01; docs/block_diagram.svg
 P1-4,"Memory map with errors before side effects",PASS,tb_bus; app_regs; fv_bus
 P1-5,"Bit-level register catalogue from one source",PASS,csr/csr.py; docs/02

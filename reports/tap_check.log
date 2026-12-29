@@ -1,0 +1,3 @@
+  PMOS to N-well tap (DF.13): 34913 areas, 7916 taps, 0 areas farther than 15 um
+  NMOS to substrate tap (DF.14): 33103 areas, 7916 taps, 0 areas farther than 15 um
+PASS every transistor has a well tap within 15 um

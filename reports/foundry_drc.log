@@ -1,0 +1,8 @@
+6 device sections made conditional
+  DF.14_5V: 1574
+  DF.13_5V: 1489
+  CO.6a: 7
+  V1.3c: 3
+  skipped: section EFUSE, no shapes on plfuse efuse_mk; section 10V LDNMOS, no shapes on mvsd mvpsd ldmos_xtor; section 10V LDPMOS, no shapes on mvsd mvpsd ldmos_xtor; section YMTP_MK, no shapes on ymtp_mk; section 5V SRAM, no shapes on sramcore; section 3.3V SRAM, no shapes on sramcore
+FAIL foundry rule deck: 564 rules, 3073 violations
+drc exit 1

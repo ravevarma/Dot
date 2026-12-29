@@ -102,8 +102,8 @@ ROM service: a machine-mode jump to `0x10` runs the memory self-test and never r
 | Item | Value | Kind |
 |---|---|---|
 | Logic without SRAM, public GF180MCU 9-track 5 V cells | 0.81 mm², 22,336 cells, 3,750 flip-flops | synthesis |
-| same after routing (round 4 layout) | 0.89 mm² of cells in a 1.35 × 1.35 mm block | layout study |
-| Speed of that layout, extracted wires | 50 MHz met: setup +2.05 ns, hold +0.19 ns, no electrical violations. 18 ns also passes, 17 ns fails | public GF180 layout study, SRAM timing is an assumed budget, **not SCL** |
+| same after routing (round 5 layout) | 0.89 mm² of cells in a 1.35 × 1.35 mm block | layout study |
+| Speed of that layout, extracted wires | 50 MHz met: setup +2.07 ns, hold +0.20 ns, no electrical violations. 18 ns also passes, 17 ns fails. 10 small foundry-rule violations open | public GF180 layout study, SRAM timing is an assumed budget, **not SCL** |
 | 75 and 100 MHz, before clock tree | miss by 1.1 and 4.5 ns | placement estimate |
 | 32 KB SRAM | **unknown**, no macro available | open |
 | SCL area, speed, power | **unknown**, no kit available | open |

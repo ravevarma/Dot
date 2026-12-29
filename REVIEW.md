@@ -41,7 +41,7 @@ After two rounds in a row without a confirmed design bug, more talking adds litt
 | 2 | ChatGPT | b478463 | 5 | 5 (R2-01 to R2-05) | 0 |
 | 3 | Claude (author, **not independent**) | a386169 | 7 | 7 (R3-01 to R3-07), see `tb/review/ROUND3.md` | - |
 | 4 | ChatGPT | 82f36fa | 3 | 3 (R4-01 to R4-03), plus R4-04 found while fixing, see `tb/review/ROUND4.md` | 0 |
-| 5 | ChatGPT | 93e8d05 | 2 | 2 (R5-01, R5-02), see `tb/review/ROUND5.md` | 0 |
+| 5 | ChatGPT | 93e8d05 | 2 | 2 (R5-01, R5-02), plus R5-03 to R5-05 found while fixing, see `tb/review/ROUND5.md` | 0 |
 | 6 | open, ChatGPT | newest commit of pull request #8 | - | - | - |
 
 Rounds in a row without a confirmed bug: **0 of 2**. Only independent rounds count.

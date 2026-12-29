@@ -11,7 +11,7 @@
 | 5 | Clock gate, clock mux and synchroniser cells picked from the kit | engineer with the kit | `rtl/tech_cells.v` is a model |
 | 6 | Scan chains, test patterns, coverage numbers | DFT engineer | production test impossible |
 | 7 | Pad ring, seal ring, package and bonding plan | engineer with the kit | no chip outline |
-| 8 | Timing in SCL cells, all corners and modes, with real SRAM data. The public-library study meets 50 MHz with 2.05 ns to spare, which says little about another process | kit | speed in SCL unknown |
+| 8 | Timing in SCL cells, all corners and modes, with real SRAM data. The public-library study meets 50 MHz with 2.07 ns to spare, which says little about another process | kit | speed in SCL unknown |
 | 9 | Independent human review | qualified reviewers | an AI-run flow approves nothing |
 
 Submission items listed by ChipIN for Shuttle IX, as a checklist for the next call (confirm again then): design tapeout form, process information sheet, GDSII only,
