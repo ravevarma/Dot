@@ -1,0 +1,29 @@
+KA
+
+DOT-180 on FPGA. id D0180200 reset cause 00000001
+dma copy ok
+dot4 unit ok
+multiply and divide ok
+clocks in 10 ms 0007A133
+clock is 50 MHz ok
+SELF-CHECK PASSED
+keys: m r c z, others echo
+Qslept and woke, sleeps 00000001
+clock change
+on clock 1
+clock change
+on clock 0
+reset
+A
+
+DOT-180 on FPGA. id D0180200 reset cause 00000008
+dma copy ok
+dot4 unit ok
+multiply and divide ok
+clocks in 10 ms 0007A133
+clock is 50 MHz ok
+SELF-CHECK PASSED
+keys: m r c z, others echo
+memory test
+PASS Artix-7 netlist: boot, self-check, echo, sleep, clock change, software reset. Result of the last memory test: not visible in a netlist, NOT CHECKED
+- build/a7/tb_gates.sv:14: Verilog $finish

@@ -53,4 +53,6 @@ fpga-fw: firmware ; $(X)gcc $(CF) -T fw/app.ld -o $(B)/app_fpga.elf fw/app_start
 fpga-sim: fpga-fw ; mkdir -p $(B)/fsim; verilator --binary --timing -j 2 -O3 -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD -Wno-MULTIDRIVEN --top-module tb_fpga --Mdir $(B)/fsim -o t tb/tb_fpga.sv fpga/dot180_fpga.v $(FP) > $(B)/fsim.log 2>&1 || { grep -m5 rror $(B)/fsim.log; exit 1; }; $(B)/fsim/t | tee reports/fpga_sim.log; grep -q "^PASS FPGA" reports/fpga_sim.log
 # the original full-chip tests on the FPGA cells
 fpga-seeds: firmware ; mkdir -p $(B)/ft $(B)/vlf; python3 scripts/fpga_crg.py fpga/crg_fpga.v; sed "s/u_ram\.mem\[11'h400\]\[5\]/u_ram.g_byte[0].mem[11'h400][5]/" tb/tb_soc_top.sv > $(B)/ft/tb_soc_top.sv; verilator --binary --timing -j 2 -O3 -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD -Wno-MULTIDRIVEN --top-module tb_soc_top --Mdir $(B)/vlf -o tb_vl tb/models.sv $(B)/ft/tb_soc_top.sv rtl/soc_top.v $(FP) > $(B)/vlf.log 2>&1; bash scripts/seeds.sh 1 20 $(B)/vlf/tb_vl reports/fpga_seeds.log
-.PHONY: fpga-fw fpga-sim fpga-seeds
+fpga-artix7: fpga-fw ; bash scripts/fpga_artix7.sh 4 2>&1 | tee reports/fpga_artix7.log; exit $${PIPESTATUS[0]}
+fpga-artix7-gates: ; python3 scripts/fpga_artix7_gates.py
+.PHONY: fpga-fw fpga-sim fpga-seeds fpga-artix7  fpga-artix7-gates

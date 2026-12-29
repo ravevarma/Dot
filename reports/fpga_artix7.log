@@ -1,0 +1,8 @@
+seed 1: NOT ROUTED  Failed to route arc 0 of net 'u.u_core.u_crg.u_ro.s[0]', from SITEWIRE
+seed 2: pass  longest path 16.93 ns of 20.00 ns  (59.0 MHz)
+seed 3: pass  longest path 16.21 ns of 20.00 ns  (61.7 MHz)
+seed 4: pass  longest path 14.50 ns of 20.00 ns  (69.0 MHz)
+hold time: NOT CHECKED by this tool; clock paths through logic and other clocks: not judged here
+best seed 4
+bit file: 2192125 bytes, seed 4, pins from fpga/artix7_timing_study.xdc
+PLACEHOLDER PINS: this file proves the flow only. Do NOT load it into a board.

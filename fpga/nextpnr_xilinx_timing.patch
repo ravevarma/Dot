@@ -1,0 +1,135 @@
+diff --git a/xilinx/arch.cc b/xilinx/arch.cc
+index 3090d52..de40651 100644
+--- a/xilinx/arch.cc
++++ b/xilinx/arch.cc
+@@ -2509,6 +2509,49 @@ bool Arch::dsp48e1IsTimedOutput(IdString base) const
+            s == "OVERFLOW" || s == "UNDERFLOW" || s == "ACOUT" || s == "BCOUT";
+ }
+ 
++// ---- DOT-180 timing additions -------------------------------------------------------------------------------------------------
++// Upstream leaves block RAM, LUT RAM writes and registered DSPs out of the timing analysis and gives every flip-flop 0.1 ns.
++// Numbers: AMD DS181 v1.27.1, speed grade -1. Where one number has to stand for several, the largest is used.
++static bool dot_starts(const std::string &s, const char *p) { return s.rfind(p, 0) == 0; }
++static bool dot_live_net(const Context *ctx, const CellInfo *cell, IdString port)
++{
++    auto it = cell->ports.find(port);
++    if (it == cell->ports.end() || it->second.net == nullptr || it->second.net->driver.cell == nullptr)
++        return false;
++    const std::string n = it->second.net->name.str(ctx);
++    return n != "$PACKER_GND_NET" && n != "$PACKER_VCC_NET";
++}
++// Clock pin for a block RAM port, or an empty name when the port has no timing (constant clock, clock pin itself, unused side).
++static IdString dot_bram_clock(const Context *ctx, const CellInfo *cell, IdString port)
++{
++    const std::string s = port.str(ctx);
++    bool a = dot_starts(s, "ADDRARD") || dot_starts(s, "DIADI") || dot_starts(s, "DIPADIP") || dot_starts(s, "WEA") ||
++             dot_starts(s, "ENARDEN") || dot_starts(s, "DOADO") || dot_starts(s, "DOPADOP") || dot_starts(s, "RSTRAMARSTRAM");
++    bool b = dot_starts(s, "ADDRBWR") || dot_starts(s, "DIBDI") || dot_starts(s, "DIPBDIP") || dot_starts(s, "WEBWE") ||
++             dot_starts(s, "ENBWREN") || dot_starts(s, "DOBDO") || dot_starts(s, "DOPBDOP") || dot_starts(s, "RSTRAMB");
++    if (!a && !b)
++        return IdString();
++    for (const char *c : {"", "L", "U"}) {
++        IdString k = ctx->id(std::string(a ? "CLKARDCLK" : "CLKBWRCLK") + c);
++        if (dot_live_net(ctx, cell, k))
++            return k;
++    }
++    return IdString();
++}
++static bool dot_is_bram(const Context *ctx, const CellInfo *cell)
++{
++    return dot_starts(cell->type.str(ctx), "RAMB18E1") || dot_starts(cell->type.str(ctx), "RAMB36E1");
++}
++static bool dot_is_lutram(const Context *ctx, const CellInfo *cell)
++{
++    return cell->type == id_SLICE_LUTX && cell->attrs.count(ctx->id("X_LUT_AS_DRAM"));
++}
++static bool dot_lutram_write_pin(const Context *ctx, IdString port)
++{
++    const std::string s = port.str(ctx);
++    return dot_starts(s, "WA") || s == "WE" || s == "DI1" || s == "DI2";
++}
++
+ bool Arch::getCellDelay(const CellInfo *cell, IdString fromPort, IdString toPort, DelayInfo &delay) const
+ {
+     int tt_id = -1, inst_id = -1;
+@@ -2541,8 +2584,12 @@ bool Arch::getCellDelay(const CellInfo *cell, IdString fromPort, IdString toPort
+ 
+             if (fromPort == id_CLK)
+                 return false;
+-            return xc7_cell_timing_lookup(tt_id, inst_id, variant, (is_lut5 && fromPort == id_A6) ? id_A5 : fromPort,
++            bool dot_ok = xc7_cell_timing_lookup(tt_id, inst_id, variant, (is_lut5 && fromPort == id_A6) ? id_A5 : fromPort,
+                                           (is_lut5 && toPort == id_O6) ? id_O5 : toPort, delay);
++            // A word written on this clock edge appears after TSHCKO (1.32 ns). Added to the read delay, so it is never missed.
++            if (dot_ok && dot_is_lutram(getCtx(), cell))
++                delay.delay += getDelayFromNS(1.32).delay;
++            return dot_ok;
+         }
+ 
+         if (fromPort == id_A1 || fromPort == id_A2 || fromPort == id_A3 || fromPort == id_A4 || fromPort == id_A5 ||
+@@ -2594,6 +2641,15 @@ TimingPortClass Arch::getPortTimingClass(const CellInfo *cell, IdString port, in
+             return TMG_COMB_INPUT;
+         else if (port == id_O5 || port == id_O6)
+             return TMG_COMB_OUTPUT;
++        else if (dot_is_lutram(getCtx(), cell) && dot_lutram_write_pin(getCtx(), port) && dot_live_net(getCtx(), cell, id_CLK)) {
++            clockInfoCount = 1;
++            return TMG_REGISTER_INPUT;
++        }
++    } else if (dot_is_bram(getCtx(), cell)) {
++        if (dot_bram_clock(getCtx(), cell, port) == IdString())
++            return TMG_IGNORE;
++        clockInfoCount = 1;
++        return cell->ports.at(port).type == PORT_OUT ? TMG_REGISTER_OUTPUT : TMG_REGISTER_INPUT;
+     } else if (cell->type == id_CARRY4 && cell->bel != BelId()) {
+         return cell->ports.at(port).type == PORT_OUT ? TMG_COMB_OUTPUT : TMG_COMB_INPUT;
+     } else if (cell->type == id_SLICE_FFX) {
+@@ -2626,8 +2682,19 @@ TimingPortClass Arch::getPortTimingClass(const CellInfo *cell, IdString port, in
+     } else if (cell->type == id("DSP48E1_DSP48E1")) {
+         // Phase 1: only the fully-combinational DSP48E1. Registered configs
+         // stay transparent (TMG_IGNORE) exactly as before -> no regression.
+-        if (!dsp48e1IsCombinational(cell))
++        if (!dsp48e1IsCombinational(cell)) {
++            IdString b = dspStripBusIndex(port);
++            const std::string &s = b.str(this);
++            if (!dot_live_net(getCtx(), cell, id_CLK))
++                return TMG_IGNORE;
++            clockInfoCount = 1;
++            if (dsp48e1IsTimedOutput(b))
++                return TMG_REGISTER_OUTPUT;
++            if (dsp48e1CombInputDelayNS(b) > 0.0 || dot_starts(s, "CE") || dot_starts(s, "RST"))
++                return TMG_REGISTER_INPUT;
++            clockInfoCount = 0;
+             return TMG_IGNORE;
++        }
+         IdString base = dspStripBusIndex(port);
+         if (dsp48e1IsTimedOutput(base))
+             return TMG_COMB_OUTPUT;
+@@ -2641,11 +2708,27 @@ TimingPortClass Arch::getPortTimingClass(const CellInfo *cell, IdString port, in
+ TimingClockingInfo Arch::getPortClockingInfo(const CellInfo *cell, IdString port, int index) const
+ {
+     TimingClockingInfo info;
+-    info.setup = getDelayFromNS(0.1);
++    info.setup = getDelayFromNS(0.53);      // largest of D through the carry multiplexer, CE 0.21, SR 0.53
+     info.hold = getDelayFromNS(0.1);
+-    info.clockToQ = getDelayFromNS(0.1);
++    info.clockToQ = getDelayFromNS(0.53);   // TCKO
+     info.clock_port = xc7 ? id_CK : id_CLK;
+     info.edge = RISING_EDGE;
++    if (cell->type == id_SLICE_FFX && port == id_D)
++        info.setup = getDelayFromNS(0.4);
++    if (dot_is_bram(getCtx(), cell)) {
++        info.setup = getDelayFromNS(0.74);     // address 0.57, data 0.74, enable 0.45, write enable 0.54
++        info.clockToQ = getDelayFromNS(2.46);  // TRCKO_DO without output register
++        info.clock_port = dot_bram_clock(getCtx(), cell, port);
++    } else if (cell->type == id_SLICE_LUTX) {
++        info.setup = getDelayFromNS(0.72);     // TDS_LRAM 0.72, TWS 0.53, TAS 0.37
++        info.clock_port = id_CLK;
++    } else if (cell->type == id("DSP48E1_DSP48E1")) {
++        auto preg = cell->params.find(id("PREG"));
++        bool has_preg = preg != cell->params.end() && preg->second.as_bool();
++        info.setup = getDelayFromNS(5.48);     // worst input to the output register, multiplier included
++        info.clockToQ = getDelayFromNS(has_preg ? 0.44 : 5.37);
++        info.clock_port = id_CLK;
++    }
+     return info;
+ }
+ 
