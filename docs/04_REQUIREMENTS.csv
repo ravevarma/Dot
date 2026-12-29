@@ -1,6 +1,6 @@
 ID,Requirement,Status,Evidence
 P1-1,"One RV32IMC core with standard traps preferred",PARTLY: RV32IM without C,docs/01 section 2; DECISIONS 2
-P1-2,"50 MHz target, 75 and 100 MHz evaluated",NOT MET in the public GF180 study: about 41 MHz after routing (R3-07 withdrew the earlier claim); 75 and 100 not met,reports/gf180_layout.txt; reports/speed_study.txt
+P1-2,"50 MHz target, 75 and 100 MHz evaluated",STUDY ONLY: 50 MHz met after routing with extracted wires in public GF180 (round 4 layout); 75 and 100 not met,reports/gf180_layout.txt; reports/speed_study.txt
 P1-3,"Block diagram, ASCII and editable",PASS,docs/01; docs/block_diagram.svg
 P1-4,"Memory map with errors before side effects",PASS,tb_bus; app_regs; fv_bus
 P1-5,"Bit-level register catalogue from one source",PASS,csr/csr.py; docs/02
@@ -15,7 +15,7 @@ P3-2,"100 full-system seeds, 10000 accepted random transactions",PASS: 100 seeds
 P3-3,"CPU differential test",PASS,reports/isa.log
 P3-4,"Lint in two tools, formal",PASS,reports/formal.log
 P3-5,"Functional coverage bins",NOT RUN,open work
-P3-6,"RTL against netlist equivalence proof",NOT RUN: gate simulation instead,reports/gates.log
+P3-6,"RTL against netlist equivalence proof",NOT RUN against the RTL. Synthesised gates against routed gates: proved equal,reports/gf_equiv.log
 P3-7,"Scan insertion, ATPG",NOT RUN,open work
 P3-8,"Gate simulation with delays",NOT RUN,open work
 P4-1,"Fresh rebuild of the exported files and full regression",PASS,reports/release_rebuild.log

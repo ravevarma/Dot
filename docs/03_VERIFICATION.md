@@ -25,7 +25,9 @@ Everything below ran on 28 December 2026 with open tools on the files in this pa
 | Unbounded proofs | `make formal` | 4 of 4, each also refutes a planted false claim | `reports/formal.log` |
 | Deliberate faults | `make mutants` | 6 of 6 caught by every intended checker, clean control passes | `reports/mutants.csv`, fault lab |
 | Firmware on mapped gates, and again on the gates of the routed layout (GF180, no delays) | `make gatesim` | PASS, PASS | `reports/gates.log`, `gates_final.log` |
-| Place and route study, public GF180, 50 MHz, round 3 RTL | `make gf-layout` | **FAIL**: setup -3.75 ns, hold +0.14 ns, 80 slew or capacitance violations. Routing and antenna 0 violations | `reports/gf180_layout.txt` |
+| Place and route study, public GF180, 50 MHz | `make gf-layout` | PASS: setup +2.046 ns, hold +0.195 ns, 0 electrical, routing, antenna or open-net errors | `reports/gf180_layout.txt` |
+| Routed gates against synthesised gates | `make gf-equiv` | PASS, SAT proof | `reports/gf_equiv.log` |
+| Timing verdict itself | `make review` | PASS, 44 cases | `tb/review/r4_checker.py` |
 | Everything above except mutants, gates and layout, from the exported archive in an empty folder | see README | PASS, 100 of 100 seeds | `reports/release_rebuild.log` |
 
 ## Deliberate faults
@@ -52,6 +54,9 @@ Quick timing estimate before the clock tree at 50 MHz: +0.09 ns. The layout has 
 ## Review round 3 (self-review by Claude, not independent)
 Seven defects, listed in `tb/review/ROUND3.md`. The worst was in our own evidence: the first layout never met 50 MHz. Its timing came from estimates, because the tool ignored the extracted wires.
 **Every earlier sentence that says 50 MHz was met after routing is withdrawn.** The archive rebuild in the table above was made before the reviews and has not been repeated; a clean copy of the round 3 commit passed smoke, cdc and formal.
+
+## Review round 4
+Three findings by ChatGPT, all confirmed, all in the timing verdict. While fixing them we found that the round 3 layout had one open net. Details and the way the speed was recovered: `tb/review/ROUND4.md`.
 
 ## Not covered
 - Real metastability, analog behaviour, gate delays: simulation cannot show them. No MTBF figure is given because the library data is missing.

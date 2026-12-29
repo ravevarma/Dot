@@ -15,6 +15,7 @@
 
 **R3-06 and R3-07 withdraw an earlier claim of ours.** The first layout (13bb997) was reported as +0.24 ns at 50 MHz. Read correctly it is **-3.60 ns**.
 The new layout is **-3.75 ns at 20 ns**. Setup and hold pass at 24 ns (about 41 MHz), with 80 small slew or capacitance violations still open. So 50 MHz is NOT met in the GF180 study.
+**Superseded by `ROUND4.md`:** that layout also had one open net (R4-04). The layout made after round 4 meets 50 MHz.
 That layout was placed and routed with the first version of the R3-06 fix. The final version (`-combinational`) was used to read its timing.
 
 ## Run it

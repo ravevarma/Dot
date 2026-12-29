@@ -1,0 +1,5 @@
+build/gf/soc_final.v 3758 sequential cells cut, 12875 cut points
+13243 named inputs and outputs
+
+Networks are equivalent after structural hashing.  Time =     0.03 sec
+PASS routed gates equal synthesised gates
