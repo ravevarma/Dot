@@ -47,3 +47,10 @@ archives: ; python3 scripts/package.py build
 release: smoke cdc ; @bash scripts/need_scl.sh release
 clean: ; rm -rf $(B)
 .PHONY: gf-equiv-attack gf-drc gf-equiv postroute-sta sdc-check review generate firmware doctor lint sim blocks special isa regression formal cdc rdc mutants synth gatesim sta gf-layout smoke equiv dft floorplan place cts route extract power drc lvs antenna package-check archives release clean
+# ---- FPGA ----
+FP=$(filter-out rtl/tech_cells.v rtl/tech_sram_2kx32.v rtl/crg_cdc_unit.v rtl/soc_top.v rtl/gen/boot_rom.v,$(wildcard rtl/*.v rtl/gen/*.v)) fpga/tech_cells_fpga.v fpga/mem_fpga.v fpga/crg_fpga.v
+fpga-fw: firmware ; $(X)gcc $(CF) -T fw/app.ld -o $(B)/app_fpga.elf fw/app_start.S fw/app_fpga.c -lgcc; $(X)objcopy -O binary $(B)/app_fpga.elf $(B)/app_fpga.bin; python3 scripts/fpga_flash.py $(B)/app_fpga.bin $(B)/fpga_flash.hex; python3 scripts/fpga_crg.py fpga/crg_fpga.v
+fpga-sim: fpga-fw ; mkdir -p $(B)/fsim; verilator --binary --timing -j 2 -O3 -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD -Wno-MULTIDRIVEN --top-module tb_fpga --Mdir $(B)/fsim -o t tb/tb_fpga.sv fpga/dot180_fpga.v $(FP) > $(B)/fsim.log 2>&1 || { grep -m5 rror $(B)/fsim.log; exit 1; }; $(B)/fsim/t | tee reports/fpga_sim.log; grep -q "^PASS FPGA" reports/fpga_sim.log
+# the original full-chip tests on the FPGA cells
+fpga-seeds: firmware ; mkdir -p $(B)/ft $(B)/vlf; python3 scripts/fpga_crg.py fpga/crg_fpga.v; sed "s/u_ram\.mem\[11'h400\]\[5\]/u_ram.g_byte[0].mem[11'h400][5]/" tb/tb_soc_top.sv > $(B)/ft/tb_soc_top.sv; verilator --binary --timing -j 2 -O3 -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD -Wno-MULTIDRIVEN --top-module tb_soc_top --Mdir $(B)/vlf -o tb_vl tb/models.sv $(B)/ft/tb_soc_top.sv rtl/soc_top.v $(FP) > $(B)/vlf.log 2>&1; bash scripts/seeds.sh 1 20 $(B)/vlf/tb_vl reports/fpga_seeds.log
+.PHONY: fpga-fw fpga-sim fpga-seeds

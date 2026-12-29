@@ -1,0 +1,30 @@
+KA
+
+DOT-180 on FPGA. id D0180200 reset cause 00000001
+dma copy ok
+dot4 unit ok
+multiply and divide ok
+clocks in 10 ms 0007A133
+clock is 50 MHz ok
+SELF-CHECK PASSED
+keys: m r c z, others echo
+Qslept and woke, sleeps 00000001
+clock change
+on clock 1
+clock change
+on clock 0
+reset
+A
+
+DOT-180 on FPGA. id D0180200 reset cause 00000008
+dma copy ok
+dot4 unit ok
+multiply and divide ok
+clocks in 10 ms 0007A133
+clock is 50 MHz ok
+SELF-CHECK PASSED
+keys: m r c z, others echo
+memory test
+
+PASS FPGA top: boot, self-check, echo, sleep, clock change, software reset, memory test
+- tb/tb_fpga.sv:15: Verilog $finish
