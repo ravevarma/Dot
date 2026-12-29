@@ -3,7 +3,7 @@
 The answer is PASS only if every item of CHECKS arrived exactly once, in full precision, and is inside its limit. Anything else is FAIL:
 a crashed tool, a missing, doubled or unreadable value, an error text, a missed limit however small (review findings R4-01 to R4-03).
 The human-readable report is printed too, but the decision never reads it, except that any VIOLATED line must agree with the counts."""
-import math, os, re, subprocess, sys
+import hashlib, json, math, os, re, subprocess, sys
 # name: (Tcl expression, test, what it is). Slacks are in seconds as the tool stores them, not rounded text.
 CHECKS = {
     "setup_wns":   ("[sta::worst_slack_cmd max]",                         lambda v: v >= 0, "worst setup slack"),
@@ -19,6 +19,11 @@ CHECKS = {
     "pulse_seen":  ("[regexp -all {MET|VIOLATED} $::puw]",                lambda v: v >= 1, "clock pulse check that must exist"),
     "unwired":     ("$::unwired",                                           lambda v: v == 0, "loaded drivers without extracted wires"),
     "partial":     ("[regexp -inline {[0-9]+(?= partially)} $::una]",      lambda v: v == 0, "drivers whose wires do not reach every load"),
+    "route_native": (None,                                                lambda v: v == 0, "routing violations counted by the router itself"),
+    "route_rows":  (None,                                                 lambda v: v == 0, "routing violations in the router's report"),
+    "antenna":     (None,                                                 lambda v: v == 0, "antenna violations"),
+    "open_nets":   (None,                                                 lambda v: v == 0, "nets without a wire"),
+    "same_layout": (None,                                                 lambda v: v == 1, "layout and wire files are the ones the routing evidence was taken from"),
     "endpoints":   ("[llength [all_registers -data_pins]]",               lambda v: v > 1000, "register data pins in the design"),
 }
 def decide(text, code):
@@ -60,5 +65,11 @@ if __name__ == "__main__":
         net = block.findInst(i).findITerm(q).getNet()
         if net and len(net.getITerms()) + len(net.getBTerms()) > 1: loaded += 1; print(f"no extracted wires: {i}/{q}")
     if told and int(told[1]) == len(pins): go(f"set ::unwired {loaded}")          # else the value stays missing and the run fails
-    for n, (e, _, _) in CHECKS.items(): go("puts \"@@CHECK %s %s\"" % (n, e))
+    # written by layout_gf.py in the run that routed. Without it these values stay missing and the run fails. (R5-02)
+    if os.path.exists(f"{B}/{N}_layout.json"):
+        ev = json.load(open(f"{B}/{N}_layout.json")); used = {f"{B}/{N}{x}" for x in ("_final.odb", "_wst.spef", "_bst.spef")}
+        for n in ("route_native", "route_rows", "antenna", "open_nets"): print(f"@@CHECK {n} {ev[n]}")
+        print("@@CHECK same_layout", int(set(ev["files"]) == used and all(hashlib.sha256(open(f, "rb").read()).hexdigest() == h for f, h in ev["files"].items())), flush=True)
+    else: print("no routing evidence for this layout", flush=True)
+    for n, (e, _, _) in CHECKS.items(): e and go("puts \"@@CHECK %s %s\"" % (n, e))
     print("@@COMPLETE", flush=True)
